@@ -1,0 +1,70 @@
+---
+title: "Logseq Mobile App: iOS, Android, and Sync Setup"
+description: "Use Logseq on iOS with the DB version mobile app. Learn about mobile UI differences, syncing with desktop via RTC, and how to join the alpha programs."
+---
+
+Logseq's mobile app brings your knowledge graph to your phone. The current mobile app is built for the **DB (database) version** of Logseq — it uses a SQLite-backed graph model rather than plain-text files on disk. The iOS app is available in the App Store, with Android in active development.
+
+<Warning>
+  The mobile app is in **alpha**. The underlying DB version is in **beta**. Data loss is possible. Create a dedicated test graph before putting anything important into it, and enable [automated backups](https://github.com/logseq/docs/blob/master/db-version.md#automated-backup) or export your graph as a SQLite file regularly.
+</Warning>
+
+## iOS app
+
+The Logseq iOS app is available on the **App Store**. Search for "Logseq" or use the App Store link from the [Logseq releases page](https://github.com/logseq/logseq/releases/latest).
+
+The iOS app targets the DB version of Logseq. If you use the file-based (Markdown/Org-mode) version on desktop, you will need a separate DB graph to use the mobile app. The two versions are not interchangeable — a DB graph cannot be opened as a file-based graph and vice versa.
+
+## Android app
+
+The Android version is in development and is not yet available in the Play Store. To be notified when it is available and to participate in early testing, join the mobile alpha program below.
+
+## Mobile alpha program
+
+To try the mobile app early — including features still in development — complete the brief sign-up form:
+
+[Join the mobile alpha →](https://forms.gle/nfefJv51jUuULbFB9)
+
+Once accepted, you will receive instructions for accessing the TestFlight build (iOS) or the Android APK. Feedback can be shared in the `#mobile-test` channel on [Discord](https://discord.com/invite/KpN4eHY).
+
+## Mobile-specific UI
+
+The mobile app shares the same core interaction model as the desktop — blocks, pages, bidirectional links, and queries — but the interface is adapted for touch:
+
+- The **left sidebar** is accessible by swiping right from the left edge of the screen or tapping the menu icon.
+- The **toolbar** above the keyboard provides quick access to formatting, link insertion, and block indentation, removing the need to type Markdown syntax manually.
+- The **command palette** is accessible via a dedicated button in the toolbar since there is no keyboard shortcut equivalent on mobile.
+- **Search** opens from the top of the sidebar or via the search icon in the header.
+
+## Syncing between mobile and desktop
+
+The DB version uses **RTC (Real Time Collaboration)** for sync. RTC is the recommended way to keep your mobile and desktop graphs in sync. It works over the internet and requires a Logseq account.
+
+To set up sync:
+
+<Steps>
+  <Step title="Sign in on both devices">
+    Open Logseq on your desktop and on your phone. Sign in to the same Logseq account on both.
+  </Step>
+  <Step title="Open a DB graph on desktop">
+    Create a new DB graph or open an existing one. DB graphs show a database icon next to their name in the graph switcher.
+  </Step>
+  <Step title="Enable RTC">
+    On the desktop, go to **Settings → Sync** and start RTC for the graph. You will receive a graph ID.
+  </Step>
+  <Step title="Join the graph on mobile">
+    On the mobile app, open the graph switcher and choose **Join existing graph**. Enter the graph ID from the previous step.
+  </Step>
+</Steps>
+
+<Note>
+  RTC is also in alpha. To join the RTC alpha program separately, fill out the [RTC sign-up form](https://forms.gle/YSyF4WfKPSDuwyjH6). Discuss sync questions in the `#sync-test` channel on Discord.
+</Note>
+
+## Staying informed
+
+Mobile development is moving quickly. The best ways to track progress and report issues:
+
+- **Discord `#mobile-test`** — the primary channel for mobile feedback and announcements
+- **GitHub issues** — file bugs at [github.com/logseq/db-test/issues](https://github.com/logseq/db-test/issues)
+- **Forum** — longer discussions at [discuss.logseq.com](https://discuss.logseq.com)

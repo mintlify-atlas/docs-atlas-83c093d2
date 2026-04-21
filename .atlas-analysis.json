@@ -1,0 +1,129 @@
+{
+  "projectType": "saas",
+  "projectName": "Logseq",
+  "projectDescription": "A privacy-first, open-source knowledge management and collaboration platform with outliner-based note-taking, bidirectional linking, and a powerful plugin ecosystem.",
+  "theme": "almond",
+  "primaryColor": "#83c8c3",
+  "lightColor": "#042c34",
+  "darkColor": "#4c7c84",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/pages-and-blocks",
+              "features/bidirectional-links",
+              "features/queries-and-search",
+              "features/task-management",
+              "features/pdf-annotation"
+            ]
+          },
+          {
+            "group": "Database Version",
+            "pages": [
+              "db-version/overview",
+              "db-version/properties-and-tags",
+              "db-version/sync-and-rtc"
+            ]
+          },
+          {
+            "group": "Customization",
+            "pages": [
+              "customization/themes",
+              "customization/config",
+              "customization/keyboard-shortcuts"
+            ]
+          },
+          {
+            "group": "Mobile & Desktop",
+            "pages": [
+              "platforms/desktop",
+              "platforms/mobile"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Developer",
+        "groups": [
+          {
+            "group": "Plugin Development",
+            "pages": [
+              "plugins/overview",
+              "plugins/getting-started",
+              "plugins/api-reference"
+            ]
+          },
+          {
+            "group": "CLI",
+            "pages": [
+              "cli/overview",
+              "cli/commands"
+            ]
+          },
+          {
+            "group": "Contributing",
+            "pages": [
+              "contributing/setup",
+              "contributing/architecture",
+              "contributing/translations"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Outliner-based note-taking with Markdown and Org-mode support",
+    "Bidirectional links and knowledge graph visualization",
+    "Datalog-powered queries and search",
+    "Privacy-first local-first storage",
+    "Plugin ecosystem with JavaScript API",
+    "PDF annotation and task management",
+    "Real-time collaboration (RTC) via DB sync",
+    "Cross-platform: desktop (Electron), web, and mobile (iOS/Android)",
+    "Database version with structured properties and tags",
+    "Logseq CLI for automation and CI/CD workflows"
+  ],
+  "publicApiSurface": [
+    "logseq.api.editor/get_block",
+    "logseq.api.editor/insert_block",
+    "logseq.api.editor/update_block",
+    "logseq.api.editor/remove_block",
+    "logseq.api.editor/get_page",
+    "logseq.api.editor/create_page",
+    "logseq.api.editor/delete_page",
+    "logseq.api.editor/get_all_pages",
+    "logseq.api.editor/get_page_blocks_tree",
+    "logseq.api.editor/get_block_properties",
+    "logseq.api.editor/upsert_block_property",
+    "logseq.api.db/q (Datalog query)",
+    "logseq.api.db/datascript_query",
+    "logseq.api.app/get_current_graph",
+    "logseq.api.app/get_user_configs",
+    "logseq.api.plugin/register_plugin_slash_command",
+    "logseq.api.plugin/register_plugin_ui_item",
+    "logseq.api.db_based/get_property",
+    "logseq.api.db_based/upsert_property",
+    "logseq.api.db_based/create_tag",
+    "logseq.sdk.ui/show_msg",
+    "CLI: logseq list",
+    "CLI: logseq search",
+    "CLI: logseq query",
+    "CLI: logseq export",
+    "CLI: logseq import-edn",
+    "CLI: logseq validate",
+    "CLI: logseq mcp-server"
+  ]
+}

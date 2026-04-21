@@ -1,97 +1,66 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Logseq Docs: Privacy-First Knowledge Management"
+description: "Logseq is an open-source outliner for note-taking, knowledge management, and collaboration. Your data stays local and in plain text."
 ---
 
-## Setting up
+Logseq is a privacy-first, open-source platform for knowledge management and collaboration. Every note you write is stored locally as Markdown or Org-mode plain text — your data is always yours. With powerful bidirectional linking, a visual knowledge graph, Datalog queries, and a growing plugin ecosystem, Logseq helps you connect ideas and build a lasting personal knowledge base.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Go from download to your first linked notes in minutes.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Installation" icon="download" href="/installation">
+    Install Logseq on desktop, web, or mobile.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Pages & Blocks" icon="file-lines" href="/features/pages-and-blocks">
+    Understand the core building blocks of your knowledge graph.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Bidirectional Links" icon="link" href="/features/bidirectional-links">
+    Connect ideas with [[page links]] and see all references automatically.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## Explore Logseq
 
-Everything you need to create world-class documentation.
+<CardGroup cols={2}>
+  <Card title="Queries & Search" icon="magnifying-glass" href="/features/queries-and-search">
+    Use Datalog queries and full-text search to find anything in your graph.
+  </Card>
+  <Card title="Task Management" icon="check-square" href="/features/task-management">
+    Track todos, deadlines, and scheduled items across all your notes.
+  </Card>
+  <Card title="Database Version" icon="database" href="/db-version/overview">
+    The new DB version adds structured properties, tags, and real-time sync.
+  </Card>
+  <Card title="Plugin API" icon="puzzle-piece" href="/plugins/overview">
+    Extend Logseq with JavaScript plugins using the official Plugin API.
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Get started
 
-## Need inspiration?
+<Steps>
+  <Step title="Download Logseq">
+    Get the latest desktop release from [github.com/logseq/logseq/releases](https://github.com/logseq/logseq/releases), or open the web app at [test.logseq.com](https://test.logseq.com) to try the DB version.
+  </Step>
+  <Step title="Create or open a graph">
+    A graph is a folder of your notes. On first launch, choose a directory on your computer. Logseq reads and writes plain Markdown files directly.
+  </Step>
+  <Step title="Start writing">
+    Every day, a journal page is automatically created. Type a bullet and press `[[` to link to any page — it is created automatically if it does not exist yet.
+  </Step>
+  <Step title="Explore the knowledge graph">
+    Open the graph view to visualize connections between your pages. Use queries to surface tasks, deadlines, or any structured data buried in your notes.
+  </Step>
+</Steps>
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+## For developers
+
+<CardGroup cols={2}>
+  <Card title="CLI tool" icon="terminal" href="/cli/overview">
+    Automate graph operations with the `logseq` CLI — query, export, validate, and run an MCP server.
+  </Card>
+  <Card title="Contributing" icon="code-branch" href="/contributing/setup">
+    Set up a local development environment and contribute to Logseq.
+  </Card>
+</CardGroup>

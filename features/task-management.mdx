@@ -1,0 +1,131 @@
+---
+title: "Task Management: TODOs, Deadlines, and Priorities"
+description: "Track tasks across all your Logseq pages using TODO markers, priority flags, scheduled dates, deadlines, and time-tracking CLOCK entries."
+---
+
+Logseq treats tasks as ordinary blocks with special markers. Because every task lives in a block, you can attach tasks to meeting notes, project pages, or journal entries and still query them all from a single view. Tasks carry their context automatically.
+
+## Task markers
+
+Type `/TODO` (or press `t` twice) in any block to cycle through task states. You can also type the marker keyword directly.
+
+| Marker | Meaning |
+|---|---|
+| `TODO` | Not started |
+| `DOING` | In progress |
+| `DONE` | Completed |
+| `WAIT` | Blocked or waiting on something |
+| `CANCELED` | No longer applicable |
+
+```markdown
+- TODO Write the project proposal
+- DOING Review pull requests
+- DONE Set up CI pipeline
+- WAIT Waiting for client feedback on mockups
+- CANCELED Migrate old database (no longer needed)
+```
+
+Click the marker keyword in the rendered view to cycle a task forward through its states. Each state change is recorded in the block.
+
+## Priority markers
+
+Add a priority flag immediately after the task marker using `[#A]`, `[#B]`, or `[#C]`, where A is the highest priority.
+
+```markdown
+- TODO [#A] Fix critical login bug
+- TODO [#B] Update onboarding documentation
+- TODO [#C] Refactor helper utilities
+```
+
+You can query tasks by priority using Datalog or the simple query DSL:
+
+```markdown
+{{query (and (task TODO) (priority A))}}
+```
+
+## Scheduled dates and deadlines
+
+Attach a `SCHEDULED` date to indicate when you plan to start working on a task, and a `DEADLINE` date to indicate when it must be completed. Both use angle-bracket date syntax.
+
+```markdown
+- TODO [#A] Submit tax return
+  DEADLINE: <2024-04-15>
+- TODO Prepare presentation slides
+  SCHEDULED: <2024-06-05>
+  DEADLINE: <2024-06-10>
+```
+
+<Tip>Press `/Scheduled` or `/Deadline` in a block to open a date picker and insert the date in the correct format automatically.</Tip>
+
+Logseq surfaces overdue and upcoming tasks in the **Scheduled and Deadlines** panel in the right sidebar. Tasks past their deadline appear with a warning indicator.
+
+## Querying tasks
+
+Because tasks are queryable blocks, you can pull them from anywhere in your graph:
+
+```markdown
+{{query (task TODO)}}
+{{query (and (task TODO DOING) [[Work]])}}
+{{query (and (task TODO) (between today +7d))}}
+{{query (and (task TODO) (priority A B))}}
+```
+
+For more query syntax, see [Queries and search](/features/queries-and-search).
+
+## Time tracking with CLOCK entries
+
+Logseq supports Org-mode style time logging. Type `/CLOCK` (or use the right-click menu on a task) to start a clock. When you stop it, a LOGBOOK entry is added to the block with the elapsed time.
+
+```markdown
+- DONE Write weekly report
+  :LOGBOOK:
+  CLOCK: [2024-06-10 Mon 09:15]--[2024-06-10 Mon 10:42] =>  1:27
+  CLOCK: [2024-06-09 Sun 20:00]--[2024-06-09 Sun 20:45] =>  0:45
+  :END:
+```
+
+The LOGBOOK section is hidden by default and expands on click. Total time per task is calculated from all CLOCK entries.
+
+## Task templates
+
+You can create reusable task templates using Logseq's built-in template feature. Define a template block and insert it with `/Template`.
+
+```markdown
+- Weekly review template
+  template:: weekly-review
+  - TODO [#A] Review last week's tasks
+    SCHEDULED: <%(current-time)%>
+  - TODO Capture open loops and unfinished items
+  - TODO Plan top three priorities for next week
+  - TODO Update project status pages
+```
+
+Insert this template anywhere with `/Template` → select `weekly-review`. All blocks are inserted at the cursor with dates resolved.
+
+## Example: a full task block
+
+Here is a complete task block using all available markers and properties together:
+
+```markdown
+- TODO [#A] Finalize API documentation
+  SCHEDULED: <2024-06-12 Wed>
+  DEADLINE: <2024-06-14 Fri>
+  assignee:: [[Alice]]
+  project:: [[Q3 Launch]]
+  :LOGBOOK:
+  CLOCK: [2024-06-12 Wed 10:00]--[2024-06-12 Wed 11:30] =>  1:30
+  :END:
+```
+
+<Note>The `SCHEDULED`, `DEADLINE`, and `:LOGBOOK:` fields use Org-mode syntax even in Markdown-format graphs. Logseq parses them in both `.md` and `.org` files.</Note>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Queries and search" icon="magnifying-glass" href="/features/queries-and-search">
+    Write queries to aggregate tasks from across your entire graph.
+  </Card>
+  <Card title="Pages and blocks" icon="file-lines" href="/features/pages-and-blocks">
+    Learn about block properties and how tasks relate to the outliner model.
+  </Card>
+</CardGroup>

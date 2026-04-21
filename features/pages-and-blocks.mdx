@@ -1,0 +1,132 @@
+---
+title: "Pages and Blocks: Logseq's Outliner Structure Explained"
+description: "Every piece of content in Logseq is a block inside a page. Learn how to create, nest, and structure blocks to build a flexible knowledge base."
+---
+
+Logseq organizes all content using an outliner model: every note, heading, or piece of text you write is a **block** — a single bullet point that can be nested inside other blocks to any depth. Pages are containers that hold these blocks, and two special page types, regular pages and journal pages, form the backbone of your graph.
+
+## Pages
+
+A page is a named document inside your graph. You can navigate to any page by clicking its name anywhere it is linked, or by opening it directly from the left sidebar.
+
+### Regular pages
+
+Regular pages hold notes, project plans, reference material, or any content you want to keep permanently. You create a regular page by typing `[[Page Name]]` in any block — if the page does not exist yet, Logseq creates it automatically.
+
+### Journal pages
+
+Every day, Logseq creates a journal page automatically when you open the app. Journal pages are named with the date (for example, `Jun 15th, 2024`) and are listed chronologically in the **Journals** section of the sidebar. They are ideal for daily notes, fleeting thoughts, and meeting logs that you later link to permanent pages.
+
+<Tip>Journal pages are full pages with blocks — you can link them, query them, and reference individual blocks from them just like any other page.</Tip>
+
+## Blocks
+
+A block is the fundamental unit of content. Every bullet point you type is a block with its own unique UUID, which means any block can be referenced or embedded anywhere in your graph.
+
+### Creating and nesting blocks
+
+| Action | Keyboard shortcut |
+|---|---|
+| New block at the same level | `Enter` |
+| Indent block (make it a child) | `Tab` |
+| Outdent block (promote it up) | `Shift+Tab` |
+| Move block up | `Alt+Shift+Up` |
+| Move block down | `Alt+Shift+Down` |
+
+Blocks can be nested to any depth. A child block is visually indented under its parent and is considered part of that parent's content. Collapsing a parent block hides all its children.
+
+```markdown
+- Project: Website Redesign
+  - Goals
+    - Improve page load time by 30%
+    - Redesign navigation menu
+  - Timeline
+    - Start: 2024-06-01
+    - Launch: 2024-08-01
+```
+
+### Block types
+
+**Regular block** — the default. Any text you type becomes a regular block.
+
+**Heading block** — prefix content with `#`, `##`, or `###` for H1, H2, and H3 headings.
+
+```markdown
+# This is a heading block
+## This is a subheading
+Normal block content here.
+```
+
+**Code block** — wrap code with triple backticks and a language identifier.
+
+````markdown
+- Here is some explanation text
+  ```python
+  def hello(name):
+      print(f"Hello, {name}")
+  ```
+````
+
+**Quote block** — prefix a line with `>` to create a blockquote.
+
+```markdown
+> The goal of education is not to increase the amount of knowledge
+> but to create the possibilities for a child to invent and discover.
+> — Jean Piaget
+```
+
+### Block properties
+
+You can attach structured metadata to any block using `key:: value` syntax. Properties are stored inline in the block and are queryable with Datalog.
+
+```markdown
+- Project kickoff meeting
+  type:: meeting
+  date:: 2024-06-10
+  attendees:: [[Alice]], [[Bob]], [[Carol]]
+  status:: done
+```
+
+Properties appear below the block content. The `key::` syntax works on both regular blocks and page-level blocks (where they become page properties when placed at the top of the page).
+
+<Note>Block properties use double colons (`::`) to distinguish them from normal text. A single colon is treated as regular content.</Note>
+
+## Block operations FAQ
+
+<AccordionGroup>
+  <Accordion title="How do I copy a block's unique reference?">
+    Right-click any block and select **Copy block ref**. This copies the block's UUID in `((uuid))` format, which you can paste anywhere in your graph to create a block reference that embeds the block's content.
+  </Accordion>
+  <Accordion title="Can I collapse and expand nested blocks?">
+    Yes. Click the bullet point of any parent block to collapse or expand its children. You can also press `Ctrl+Up` / `Ctrl+Down` to fold and unfold blocks from the keyboard.
+  </Accordion>
+  <Accordion title="How do I delete a block?">
+    With your cursor in an empty block, press `Backspace` to remove it. You can also select a block and press `Backspace` or `Delete`, or right-click and choose **Delete**.
+  </Accordion>
+  <Accordion title="What is the difference between a page block and a content block?">
+    The first block at the top of a page is the page-level block. Properties placed there (using `key:: value`) become page properties visible in the graph and queryable by page. All other blocks are content blocks belonging to that page.
+  </Accordion>
+  <Accordion title="Can I move blocks between pages?">
+    Yes. Cut a block with `Ctrl+X` (or `Cmd+X` on macOS), navigate to the destination page, and paste with `Ctrl+V`. You can also drag blocks by their bullet point to reorder them or move them into another block.
+  </Accordion>
+  <Accordion title="How do I open a block in the right sidebar?">
+    Hold `Shift` and click any block's bullet point to open it in the right sidebar without leaving your current page.
+  </Accordion>
+</AccordionGroup>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Bidirectional links" icon="link" href="/features/bidirectional-links">
+    Connect pages and blocks with [[links]] and #tags.
+  </Card>
+  <Card title="Queries and search" icon="magnifying-glass" href="/features/queries-and-search">
+    Query your blocks with full-text search and Datalog.
+  </Card>
+  <Card title="Task management" icon="check-square" href="/features/task-management">
+    Turn blocks into tasks with TODO markers and deadlines.
+  </Card>
+  <Card title="PDF annotation" icon="file-pdf" href="/features/pdf-annotation">
+    Annotate PDFs and link highlights back to your notes.
+  </Card>
+</CardGroup>

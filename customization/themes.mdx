@@ -1,0 +1,120 @@
+---
+title: "Themes: Light, Dark, and Custom CSS in Logseq"
+description: "Switch between light and dark mode, install community themes from the Marketplace, and build your own custom CSS theme using Logseq's theming system."
+---
+
+Logseq ships with built-in light and dark modes, a theme Marketplace stocked with community-built themes, and a `custom.css` file where you can write any CSS you like. Whether you want a quick accent color change or a full visual overhaul, the theming system gives you direct access to the underlying styles.
+
+## Light and dark mode
+
+Open **Settings → General** and look for the **Theme** row. You can choose from three options:
+
+- **Light** — white background, dark text
+- **Dark** — dark background, light text
+- **System** — follows your operating system preference automatically
+
+You can also toggle between light and dark with the keyboard shortcut `t t` (press `t` twice in quick succession).
+
+An **Accent color** selector sits below the theme picker. Choose from a range of Radix color presets — Logseq, Tomato, Blue, Green, and more — or select **None** to remove the accent entirely.
+
+## Installing a theme from the Marketplace
+
+The Marketplace hosts community-built themes you can install with a single click.
+
+<Steps>
+  <Step title="Open the Marketplace">
+    Go to **Settings → Themes** (or **Settings → Plugins** depending on your version) and click the **Marketplace** tab.
+  </Step>
+  <Step title="Browse and preview">
+    Scroll through available themes. Click a theme card to see a preview screenshot and the author's description.
+  </Step>
+  <Step title="Install the theme">
+    Click **Install** on the theme you want. Logseq downloads and applies it immediately.
+  </Step>
+  <Step title="Switch or uninstall">
+    Return to **Settings → Themes** at any time to switch to a different theme, revert to the default, or uninstall themes you no longer use.
+  </Step>
+</Steps>
+
+<Tip>
+  The [Awesome Logseq](https://github.com/logseq/awesome-logseq) repository on GitHub lists additional themes and plugins maintained by the community. Many themes there link directly to their Marketplace listing.
+</Tip>
+
+## Creating a custom CSS theme
+
+For fine-grained control, edit the `custom.css` file that lives inside your graph's `logseq/` folder. Changes you make there apply on top of whatever theme is currently active.
+
+**To open the file from within Logseq:**
+
+Go to **Settings → General** and click **Edit custom.css**. This opens the file in Logseq's built-in editor. You can also open it directly in any text editor — it lives at `<your-graph-folder>/logseq/custom.css`.
+
+### Key CSS variables
+
+Logseq exposes design tokens as CSS custom properties on `:root`. Overriding these variables is the safest way to theme without breaking layout.
+
+```css
+/* custom.css */
+
+:root {
+  /* Background layers */
+  --lx-gray-01: #f8f8f8;
+  --lx-gray-02: #f0f0f0;
+
+  /* Primary accent (used for links, highlights, active states) */
+  --rx-logseq-09: #2563eb;
+
+  /* Editor text */
+  --ls-primary-text-color: #1a1a1a;
+
+  /* Block reference highlight */
+  --ls-block-ref-link-text-color: #7c3aed;
+
+  /* Page link color */
+  --ls-link-text-color: #2563eb;
+
+  /* Font size for the main editor */
+  --ls-main-content-max-width: 860px;
+}
+```
+
+To target dark mode only, scope your overrides to the `.dark-theme` body class:
+
+```css
+.dark-theme {
+  --lx-gray-01: #1a1a2e;
+  --ls-primary-text-color: #e2e8f0;
+}
+```
+
+### Useful selectors
+
+| Selector | What it targets |
+|---|---|
+| `#main-content-container` | The central note-taking area |
+| `.ls-block` | Every block in the editor |
+| `.page-title` | The title of the current page |
+| `.sidebar-item` | Items in the left sidebar |
+| `.cp__right-sidebar-inner` | The right sidebar panel |
+| `a.page-ref` | Inline `[[page links]]` |
+| `.block-ref` | Block reference embeds |
+
+### Example: change the link color
+
+```css
+a.page-ref {
+  color: #d97706;
+  text-decoration: none;
+}
+
+a.page-ref:hover {
+  text-decoration: underline;
+}
+```
+
+<Note>
+  Logseq rebuilds styles on each launch, so your `custom.css` edits persist across restarts. If a theme update overrides your changes, move your overrides further down the file so they take precedence.
+</Note>
+
+## Community resources
+
+The [Awesome Logseq](https://github.com/logseq/awesome-logseq) repository is the best starting point for discovering what the community has built. It includes curated lists of themes, plugins, and CSS snippets organized by category. The [Logseq Forum](https://discuss.logseq.com) and the `#themes` channel on Discord are also active places to share and find custom CSS.

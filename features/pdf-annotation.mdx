@@ -1,0 +1,102 @@
+---
+title: "PDF Annotation: Highlight and Link PDFs in Logseq"
+description: "Open PDFs directly inside Logseq, highlight text or areas, and have every annotation automatically stored as a block linked back to your notes."
+---
+
+Logseq includes a built-in PDF viewer that lets you annotate documents without leaving your graph. Every highlight you make is stored as a block in your graph, linked to the exact page and position in the source PDF. This means you can query your annotations, link them to other pages, and build notes that cite specific passages directly.
+
+## How annotations are stored
+
+When you highlight text in a PDF, Logseq creates an annotation block tagged with `:logseq.class/Pdf-annotation`. The block records the highlighted text, the page number, and a reference back to the PDF asset. Area highlights additionally store a PNG screenshot of the selected region.
+
+PDFs themselves are stored in the `assets/` folder inside your graph directory. Logseq does not copy PDFs to a remote server — they stay on your device alongside your notes.
+
+## How to annotate a PDF
+
+<Steps>
+  <Step title="Add a PDF to your graph">
+    Drag and drop a PDF file onto any Logseq page, or paste a file path using the **Upload** button in the toolbar. Logseq copies the file into the `assets/` folder and inserts a link in the current block:
+
+    ```markdown
+    - ![research-paper.pdf](../assets/research-paper.pdf)
+    ```
+  </Step>
+  <Step title="Open the PDF viewer">
+    Click the PDF link to open it in Logseq's built-in viewer. The viewer opens alongside your current page, and you can resize the split pane to suit your workflow.
+  </Step>
+  <Step title="Highlight text">
+    Select any passage of text with your cursor. A small toolbar appears above the selection. Choose a highlight color and click to confirm. The annotation is created immediately as a block on the PDF's linked page.
+  </Step>
+  <Step title="Add an area highlight">
+    Hold `Alt` and drag to select a rectangular region of the PDF (useful for diagrams, figures, or any content that is not selectable text). Logseq saves a PNG image of the area and creates an annotation block with the image embedded.
+  </Step>
+  <Step title="Add notes to your annotation">
+    Each annotation block is a regular Logseq block. Click it to open the editor and type your own commentary, questions, or connections below the quoted highlight. You can also add block properties or link to other pages.
+
+    ```markdown
+    - "The key insight is that spaced repetition works best when
+       intervals are calibrated to individual recall rates."
+      source:: [[research-paper.pdf]], page 14
+      comment:: Relates to [[Anki]] workflow — review intervals
+      tags:: #spaced-repetition #learning
+    ```
+  </Step>
+  <Step title="Navigate back to the source">
+    Click any annotation block to jump directly to the highlighted passage in the PDF viewer. The viewer scrolls to and highlights the original location automatically.
+  </Step>
+</Steps>
+
+## Viewing all annotations for a PDF
+
+Each PDF asset has its own page in your graph (named after the file). Open that page to see all annotation blocks listed as linked references. You can also query annotations across all PDFs:
+
+```markdown
+{{query (page-tags #spaced-repetition)}}
+```
+
+Or use Datalog to find all annotation blocks for a specific PDF:
+
+```clojure
+{{query [:find (pull ?b [*])
+         :where
+         [?b :block/tags ?t]
+         [?t :block/name "logseq.class/pdf-annotation"]]}}
+```
+
+## Annotation colors
+
+Logseq supports multiple highlight colors (yellow, red, green, blue, purple). Choose a color from the annotation toolbar when you create a highlight. Colors are stored as a property on the annotation block and can be used to filter or visually categorize your notes.
+
+## Syncing annotations across devices
+
+Because annotation blocks are stored as part of your graph's Markdown files (and the PDF lives in `assets/`), they sync the same way the rest of your graph does — via Git sync, Logseq's RTC sync, or any file sync tool you already use (iCloud Drive, Dropbox, etc.).
+
+<Warning>Area highlight images are stored as PNG files in `assets/`. Make sure your sync solution includes the full `assets/` folder, not just the `.md` files, or area highlight images will be missing on other devices.</Warning>
+
+## Tips for effective PDF annotation
+
+<AccordionGroup>
+  <Accordion title="Link annotations to concept pages">
+    After creating an annotation, add a `[[Page Name]]` link in the block to connect the highlighted passage to a concept page in your graph. The passage then appears in that concept page's Linked references.
+  </Accordion>
+  <Accordion title="Use block references to cite annotations in notes">
+    Copy the UUID of an annotation block and paste it as `((uuid))` inside a note to embed the exact quoted passage wherever you need it, without duplicating text.
+  </Accordion>
+  <Accordion title="Keep PDFs organized with namespaces">
+    Rename your PDF assets using Logseq's namespace convention — for example, `papers/smith-2021-spaced-repetition.pdf` — to keep the assets folder organized and make page names predictable.
+  </Accordion>
+  <Accordion title="What happens if I move or rename the PDF?">
+    Logseq stores the relative path to the PDF in each link. If you rename or move the file outside of Logseq (directly in your file system), existing links will break. Use the Logseq interface to manage assets when possible.
+  </Accordion>
+</AccordionGroup>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Bidirectional links" icon="link" href="/features/bidirectional-links">
+    Connect your annotations to concept pages across your graph.
+  </Card>
+  <Card title="Queries and search" icon="magnifying-glass" href="/features/queries-and-search">
+    Query annotation blocks to surface highlights across all PDFs.
+  </Card>
+</CardGroup>

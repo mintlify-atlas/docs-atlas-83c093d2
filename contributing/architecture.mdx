@@ -1,0 +1,189 @@
+---
+title: 'Logseq Codebase Architecture Overview and Tech Stack'
+description: 'Understand how Logseq is structured: ClojureScript, React via Rum, DataScript, shadow-cljs, and the key source directories that power the editor.'
+---
+
+Logseq is a ClojureScript application that compiles to JavaScript and runs in both a browser and an Electron desktop wrapper. Its data model is built around an in-memory Datalog database called DataScript, and its UI layer uses React through the Rum library. Understanding these three pillars — language, data store, and component model — is the fastest way to orient yourself in the codebase.
+
+## Tech stack
+
+<AccordionGroup>
+  <Accordion title="ClojureScript" icon="code" defaultOpen={true}>
+    Logseq is written almost entirely in
+    [ClojureScript](https://clojurescript.org/), which is Clojure compiling to
+    JavaScript. Clojure is a dynamically typed functional language with Lisp
+    syntax that runs on the JVM; ClojureScript targets the browser runtime
+    instead.
+
+    If you are new to Clojure, the
+    [official syntax guide](https://clojure.org/guides/learn/syntax) covers
+    the essentials quickly. You do not need deep Clojure experience to make
+    frontend contributions, but familiarity with immutable data structures and
+    first-class functions helps.
+  </Accordion>
+
+  <Accordion title="React via Rum" icon="react">
+    [React](https://reactjs.org/) drives the declarative UI. Logseq uses
+    [Rum](https://github.com/tonsky/rum), a ClojureScript wrapper around React
+    that adds Clojure-flavored state management on top of the familiar
+    component model.
+
+    If you already know React, read the Rum README before diving into
+    component code — the lifecycle and state primitives differ in important ways.
+  </Accordion>
+
+  <Accordion title="DataScript" icon="database">
+    [DataScript](https://github.com/tonsky/datascript) is an in-memory database
+    that implements the [Datalog](https://en.wikipedia.org/wiki/Datalog) logic
+    query language. All document content — pages, blocks, and their
+    relationships — lives in DataScript.
+
+    Datalog is more expressive than SQL for graph-like queries, which is why
+    many advanced Logseq features (linked references, custom queries) are built
+    directly on top of it. The [Learn Datalog Today](http://www.learndatalogtoday.org/)
+    tutorial is a good starting point.
+  </Accordion>
+
+  <Accordion title="Build tools: shadow-cljs and Gulp" icon="hammer">
+    [shadow-cljs](https://shadow-cljs.github.io/docs/UsersGuide.html) compiles
+    ClojureScript to JavaScript. It also handles live reload, code splitting,
+    and the nREPL server used for REPL-driven development.
+
+    [Gulp](https://gulpjs.com/) handles tasks outside shadow-cljs's scope:
+    bundling static resources and packaging the Electron desktop app.
+
+    Build configuration lives in `shadow-cljs.edn` and `gulpfile.js` at the
+    project root. JavaScript dependencies are in `package.json`; ClojureScript
+    dependencies are in `deps.edn`.
+  </Accordion>
+</AccordionGroup>
+
+## Key source directories
+
+<Columns cols={2}>
+  <Card title="src/main/frontend/" icon="folder-open" href="https://github.com/logseq/logseq/tree/master/src/main/frontend">
+    The main editor application code. Sub-directories are organized by feature or function.
+  </Card>
+  <Card title="src/electron/" icon="desktop" href="https://github.com/logseq/logseq/tree/master/src/electron">
+    Code specific to the Electron desktop app, including IPC handlers and native integrations.
+  </Card>
+  <Card title="deps/" icon="cubes" href="https://github.com/logseq/logseq/tree/master/deps">
+    Internal ClojureScript libraries shared across targets. Each sub-directory is an independently versioned package.
+  </Card>
+  <Card title="packages/ui/" icon="palette" href="https://github.com/logseq/logseq/tree/master/packages/ui">
+    The frontend component system, built on [shadcn](https://ui.shadcn.com/). Provides reusable, themed UI primitives.
+  </Card>
+  <Card title="src/test/" icon="flask" href="https://github.com/logseq/logseq/tree/master/src/test">
+    Unit tests. Test namespaces mirror source namespaces with a `-test` suffix, e.g. `frontend.db.model-test`.
+  </Card>
+  <Card title="clj-e2e/" icon="vial" href="https://github.com/logseq/logseq/tree/master/clj-e2e">
+    End-to-end frontend tests written in Clojure, run against a live dev or release build.
+  </Card>
+</Columns>
+
+### Inside `src/main/frontend/`
+
+<AccordionGroup>
+  <Accordion title="components/" icon="puzzle-piece">
+    All Rum/React UI components. Components are organized by the feature or
+    surface they belong to — for example, `components/block.cljs`,
+    `components/editor.cljs`, and `components/sidebar.cljs`. This is the
+    right place to start when working on anything visible in the UI.
+  </Accordion>
+
+  <Accordion title="handler/" icon="bolt">
+    Business logic handlers — functions that respond to user actions and
+    orchestrate state changes. Handlers typically read from and write to
+    DataScript, update Clojure atoms for UI state, and schedule persistence to
+    disk or the cloud. Think of this directory as the controller layer.
+  </Accordion>
+
+  <Accordion title="worker/" icon="gear">
+    Code compiled into a separate web worker asset. The DB worker runs
+    DataScript and SQLite operations off the main thread so the UI stays
+    responsive. Worker code must not import React or other main-thread
+    libraries; the build enforces this separation via the
+    `bb lint:worker-and-frontend-separate` check.
+  </Accordion>
+
+  <Accordion title="common/" icon="share-nodes">
+    Shared utilities imported by both the worker and the main frontend. Anything
+    here must be compatible with both runtimes.
+  </Accordion>
+</AccordionGroup>
+
+### Inside `deps/`
+
+<AccordionGroup>
+  <Accordion title="graph-parser/" icon="diagram-project">
+    A library that reads a Logseq graph from disk and parses Markdown and Org-mode
+    files into DataScript transactions. This is where the file-based graph
+    ingestion pipeline lives.
+  </Accordion>
+
+  <Accordion title="db/" icon="database">
+    Core database schemas and helpers shared across the application and tooling.
+  </Accordion>
+
+  <Accordion title="outliner/" icon="list-tree">
+    The outliner data model: block ordering, parent/child relationships, and the
+    tree manipulation operations (move, indent, merge) that the editor relies on.
+  </Accordion>
+
+  <Accordion title="db-sync/" icon="cloud-arrow-up">
+    The DB sync backend adapter. Can be run locally via a Cloudflare Worker or a
+    Node.js adapter for self-hosted deployments.
+  </Accordion>
+
+  <Accordion title="cli/" icon="terminal">
+    A command-line interface for working with Logseq graphs outside of the main
+    app — useful for scripting and automated graph operations.
+  </Accordion>
+
+  <Accordion title="shui/" icon="swatchbook">
+    Lower-level UI primitives used by the main application before the `packages/ui`
+    shadcn layer was introduced. Some components still reference this package.
+  </Accordion>
+</AccordionGroup>
+
+## Application state
+
+Logseq splits its state into two distinct stores:
+
+| Store | What it holds | Technology |
+|---|---|---|
+| Document state | Pages, blocks, properties, and all graph content | DataScript (Datalog in-memory DB) |
+| UI state | Currently editing block, sidebar visibility, modal state, etc. | Clojure [atoms](https://clojure.org/reference/atoms) |
+
+Rum's reactive component model subscribes to both stores. When either changes,
+React re-renders only the components that depend on the updated data.
+
+## Data flow
+
+### App startup
+
+When Logseq starts it loads files from your local filesystem or the cloud,
+depending on the graph type. The files are parsed (and decrypted if the graph
+is encrypted) by `deps/graph-parser` and stored as DataScript transactions.
+UI atoms are initialized and React renders the full component tree for the
+first time.
+
+### Editing a block
+
+A typical edit follows this sequence:
+
+1. A user keystroke fires an event. The handler for block editing is invoked.
+2. The handler **persists** the change to disk or the cloud.
+3. The handler **updates** the relevant UI atoms (current cursor, selection state).
+4. The handler runs a DataScript **transaction** to update the document state and
+   invalidate any stale query caches.
+5. React re-renders the components that subscribed to the changed data.
+
+### DB version architecture
+
+The database version of Logseq (the current main branch) replaces the
+file-backed graph model with a **SQLite-backed** graph. SQLite operations run
+inside the web worker to keep the main thread free. The worker exposes a
+message-passing interface that the main frontend calls for all read and write
+operations. This architecture allows large graphs to be queried without
+blocking the UI.

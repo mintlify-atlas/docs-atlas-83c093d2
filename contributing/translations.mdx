@@ -1,0 +1,212 @@
+---
+title: 'Contributing Translations to Logseq: A Complete Guide'
+description: 'Find missing translations, edit locale EDN files, validate placeholders and key structure, and submit your changes as a pull request.'
+---
+
+Logseq ships with translations for many languages, all maintained by contributors. The translation system uses [tongue](https://github.com/tonsky/tongue) and stores every string in EDN dictionary files under `src/resources/dicts/`. Adding or improving a translation requires no knowledge of ClojureScript — just a text editor, [Babashka](https://github.com/babashka/babashka#installation), and an understanding of the conventions below.
+
+<Note>
+  This guide is for contributors who translate existing UI text or fill in
+  missing entries for a locale. If you believe an English string or key name is
+  wrong, open an issue or ask a developer to update `en.edn` first.
+</Note>
+
+## How the translation system works
+
+All translation keys are defined in `src/resources/dicts/en.edn`. This file is
+the single source of truth: every key used in the application must appear here
+with its English value. Each supported locale has its own EDN file in the same
+directory — for example, `es.edn` for Spanish or `zh-CN.edn` for Simplified
+Chinese.
+
+When a key is missing from a locale file, Logseq falls back to English
+automatically. This means incomplete translations are safe to ship — users
+always see something readable.
+
+Translation helpers live in `src/main/frontend/context/i18n.cljs`. The most
+common one is `t`, which looks up a key in the user's preferred locale and
+falls back through to English. Do not add ad-hoc i18n helpers elsewhere.
+
+## Find what needs translating
+
+Install Babashka first, then use these commands to explore translation status:
+
+<CodeGroup>
+  ```bash Check all locales
+  # Show translation status for every locale, including untranslated counts
+  bb lang:list
+  ```
+
+  ```bash Check one locale
+  # Show missing keys for a specific locale (replace 'es' with your locale code)
+  bb lang:missing es
+  ```
+
+  ```bash Copy missing keys
+  # Print missing keys with English values, ready to paste into your locale file
+  bb lang:missing es --copy
+  ```
+
+  ```bash Find entries matching English
+  # List entries still identical to English — may be unfinished or intentional
+  bb lang:pseudo es
+  ```
+</CodeGroup>
+
+## Add or improve translations
+
+<Steps>
+  <Step title="Identify missing keys">
+    Run `bb lang:missing <locale>` to see which keys need translation. Use the
+    `--copy` flag to get a paste-ready list:
+
+    ```bash
+    bb lang:missing es --copy
+    ```
+  </Step>
+
+  <Step title="Edit your locale file">
+    Open `src/resources/dicts/<locale>.edn` and add the translated values for
+    the missing keys. For example, if the English file contains:
+
+    ```edn
+    :ui/save "Save"
+    :page.delete/confirm-title "Delete this page?"
+    ```
+
+    Your locale file entry would follow the same structure with the translated
+    text:
+
+    ```edn
+    :ui/save "Guardar"
+    :page.delete/confirm-title "¿Eliminar esta página?"
+    ```
+
+    <Warning>
+      Do not copy English values into a locale file just to reduce the missing
+      count. Logseq falls back to English automatically. Entries that duplicate
+      English without real translation add noise and make it harder to track
+      genuine gaps.
+    </Warning>
+  </Step>
+
+  <Step title="Follow the editing rules">
+    Keep these conventions in mind while translating:
+
+    - Translate the complete sentence or label owned by the key. Do not rename
+      keys or split one sentence across multiple keys.
+    - Keep placeholders exactly as they appear in English — for example `{1}` and
+      `{2}`. A placeholder mismatch will be caught by the validator.
+    - If the English value uses hiccup (Clojure HTML syntax) or a function, keep
+      the outer shape and translate only the visible strings inside. If changing
+      the structure seems necessary, ask a developer for guidance.
+    - Preserve emoji and icon glyphs from `en.edn` exactly, but use punctuation
+      natural to your language.
+    - Do not add plural logic just because English uses it. If a sentence is
+      correct in your language as a plain string, use a plain string.
+  </Step>
+
+  <Step title="Validate your changes">
+    Run the validator to catch placeholder mismatches, stale keys, and
+    structural errors:
+
+    ```bash
+    bb lang:validate-translations
+    ```
+
+    To automatically remove invalid or stale keys:
+
+    ```bash
+    bb lang:validate-translations --fix
+    ```
+
+    <Note>
+      `--fix` removes keys but does not repair placeholder mistakes or rewrite
+      rich translations for you. Review the diff after running it.
+    </Note>
+  </Step>
+
+  <Step title="Format the dictionary file">
+    After editing any dict file, restore the canonical key ordering and
+    namespace spacing:
+
+    ```bash
+    bb lang:format-dicts
+    ```
+
+    This step is required before submitting a pull request. Unformatted
+    dictionaries will fail the CI lint check.
+  </Step>
+
+  <Step title="Submit a pull request">
+    Push your changes to a fork and open a pull request against the `master`
+    branch. Title it following the project convention, for example:
+
+    ```
+    enhance(i18n): add missing Spanish translations
+    ```
+
+    The PR checks will run `bb lang:validate-translations` automatically. Make
+    sure they pass before requesting a review.
+  </Step>
+</Steps>
+
+## Add a new language
+
+If your language does not yet have a locale file, you need to register it with
+the application before adding translations.
+
+<Steps>
+  <Step title="Register the language">
+    Add an entry for your locale to `frontend.dicts/languages` in the
+    application source.
+  </Step>
+
+  <Step title="Create the locale file">
+    Create a new EDN file at `src/resources/dicts/<locale>.edn`, named after
+    the locale code — for example `zz.edn`.
+  </Step>
+
+  <Step title="Wire up the new file">
+    Add the new file to `frontend.dicts/dicts` so the application loads it at
+    runtime.
+  </Step>
+
+  <Step title="Populate translations">
+    Use the `bb lang:missing <locale>` workflow to see all missing keys and
+    fill them in.
+  </Step>
+
+  <Step title="Validate and format">
+    Run both checks before submitting:
+
+    ```bash
+    bb lang:validate-translations
+    bb lang:format-dicts
+    ```
+  </Step>
+</Steps>
+
+## Key naming rules
+
+Keys follow the shape `:<root>[.<subdomain>]/<leaf>` in kebab-case. Developers
+who add new user-facing strings must add the English source to `en.edn` and
+follow the full naming standard in
+[`docs/i18n-key-naming.md`](https://github.com/logseq/logseq/blob/master/docs/i18n-key-naming.md).
+
+As a translator, you do not invent or rename keys — you only add values for
+existing keys in your locale file. If you notice a key with a confusing name or
+an incorrect English value, open an issue rather than working around it.
+
+## Lint commands reference
+
+| Command | Purpose |
+|---|---|
+| `bb lang:list` | Show translation status for all locales |
+| `bb lang:missing <locale>` | List keys missing from a locale |
+| `bb lang:missing <locale> --copy` | Print missing keys ready to paste |
+| `bb lang:pseudo <locale>` | Show entries still identical to English |
+| `bb lang:validate-translations` | Validate all dict files for errors |
+| `bb lang:validate-translations --fix` | Auto-remove stale or invalid keys |
+| `bb lang:format-dicts` | Restore canonical key ordering |
+| `bb lang:lint-hardcoded` | Check for hardcoded UI text in source (developers only) |

@@ -1,0 +1,222 @@
+---
+title: 'Set Up Your Logseq Local Development Environment'
+description: 'Install Node.js, Yarn, Java, Clojure, and Babashka, then clone the repo and run Logseq locally in browser or Electron desktop mode.'
+---
+
+Getting Logseq running locally requires a few tools from both the JavaScript and Clojure ecosystems. Once installed, the development workflow uses hot-reloading so most changes appear in the browser or Electron window immediately without a full rebuild.
+
+## Prerequisites
+
+Before cloning the repository, install the following tools:
+
+<AccordionGroup>
+  <Accordion title="Node.js and Yarn" icon="node-js">
+    Install [Node.js](https://nodejs.org/en/download/). Check the project's
+    [`build.yml`](https://github.com/logseq/logseq/blob/master/.github/workflows/build.yml)
+    for the exact version used in CI.
+
+    Then install the Yarn classic package manager:
+
+    ```bash
+    npm install --global yarn
+    ```
+  </Accordion>
+
+  <Accordion title="Java and Clojure" icon="coffee">
+    Install a JDK and the Clojure CLI tools by following the
+    [official Clojure getting started guide](https://clojure.org/guides/getting_started).
+
+    <Warning>
+      If you see `Execution error (FileNotFoundException) … -M:cljs (No such file or directory)`,
+      you have an incompatible Clojure version installed. Uninstall it and reinstall
+      following the official guide.
+    </Warning>
+  </Accordion>
+
+  <Accordion title="Babashka (bb)" icon="terminal">
+    [Babashka](https://github.com/babashka/babashka#installation) is a fast
+    Clojure scripting runtime used for development tasks, lint, and test commands.
+    Install it from the link above for your operating system.
+
+    Verify the installation:
+
+    ```bash
+    bb --version
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Clone the repository
+
+<Steps>
+  <Step title="Clone and enter the project">
+    ```bash
+    git clone https://github.com/logseq/logseq
+    cd logseq
+    ```
+  </Step>
+</Steps>
+
+## Start a development server
+
+<Tabs>
+  <Tab title="Browser">
+    The browser target is the fastest way to iterate. It requires no Electron
+    setup and reloads code changes live.
+
+    <Steps>
+      <Step title="Install dependencies and start the watcher">
+        ```bash
+        yarn && yarn watch
+        ```
+
+        Wait until the output reports `Build Completed.` for the `:app` build.
+      </Step>
+
+      <Step title="Open the app">
+        Navigate to [http://localhost:3001](http://localhost:3001) in your browser.
+        The app reloads automatically when you save a source file.
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Desktop (Electron)">
+    The desktop target builds both the `:app` and `:electron` shadow-cljs
+    builds and then launches an Electron window.
+
+    <Steps>
+      <Step title="Install npm packages for the desktop build">
+        ```bash
+        yarn install
+        cd static && yarn install && cd ..
+        ```
+      </Step>
+
+      <Step title="Start the watcher">
+        ```bash
+        yarn watch
+        ```
+
+        Wait until the output reports `Build Completed.` for **both** `:electron`
+        and `:app`.
+
+        <Note>
+          If you already have the Logseq desktop app open, close it before
+          continuing. Running two Electron instances at once will cause the next
+          step to fail.
+        </Note>
+      </Step>
+
+      <Step title="Launch the Electron app">
+        In a separate terminal, run one of the following:
+
+        <CodeGroup>
+          ```bash yarn
+          yarn dev-electron-app
+          ```
+
+          ```bash babashka
+          bb dev:electron-start
+          ```
+        </CodeGroup>
+
+        The `bb dev:electron-start` command is a convenience wrapper that waits
+        for the watcher to finish and then launches Electron automatically.
+      </Step>
+
+      <Step title="Update static dependencies (as needed)">
+        If `resources/package.json` has changed since you last ran the dev app
+        (for example, after pulling new commits), run:
+
+        ```bash
+        cd static && yarn install && cd ..
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## Production builds
+
+<Tabs>
+  <Tab title="Browser">
+    ```bash
+    yarn release
+    ```
+
+    Released files are written to the `static/` directory.
+  </Tab>
+
+  <Tab title="Desktop (Electron)">
+    ```bash
+    yarn release-electron
+    ```
+
+    Final binaries and installers are written to `static/out/`.
+  </Tab>
+</Tabs>
+
+## Run lint and tests
+
+To run all linters and the unit test suite together:
+
+```bash
+bb dev:lint-and-test
+```
+
+To run a single unit test by namespace or test name:
+
+```bash
+bb dev:test -v logseq.some-test/foo
+```
+
+End-to-end tests live in `clj-e2e/`. See the README inside that directory for
+instructions.
+
+## REPL setup with VSCode and Calva
+
+Logseq uses [shadow-cljs](https://shadow-cljs.github.io/docs/UsersGuide.html),
+which exposes an nREPL server on port `8701` when `yarn watch` is running. The
+[Calva](https://marketplace.visualstudio.com/items?itemName=betterthantomorrow.calva)
+extension for VSCode can connect to it.
+
+<Steps>
+  <Step title="Start the watcher">
+    Run `yarn watch` and wait for the line:
+
+    ```
+    shadow-cljs - nREPL server started on port 8701
+    ```
+  </Step>
+
+  <Step title="Connect Calva to the nREPL server">
+    In VSCode, open the command palette (`Cmd+Shift+P` / `Ctrl+Shift+P`) and run:
+
+    ```
+    Calva: Connect to a Running REPL Server in the Project
+    ```
+
+    Choose **logseq** → **shadow-cljs** → **:app** → **localhost:8701**.
+
+    <Note>
+      To connect to the Electron main thread instead of the browser app, choose
+      `:electron` instead of `:app`.
+    </Note>
+  </Step>
+
+  <Step title="Load the current file">
+    Open the browser dev app at `localhost:3001` (or the desktop dev app), then
+    evaluate the current file with:
+
+    ```
+    Calva: Load/Evaluate Current File and its Requires/Dependencies
+    ```
+  </Step>
+</Steps>
+
+<Tip>
+  To connect a REPL to the web-worker context from Emacs with Cider, run
+  `(shadow.user/worker-repl)` from a CLJ nREPL connection, or use
+  `(shadow/nrepl-select :app {:runtime-id <id>})`. The runtime ID is visible at
+  [http://localhost:9630/runtimes](http://localhost:9630/runtimes).
+</Tip>

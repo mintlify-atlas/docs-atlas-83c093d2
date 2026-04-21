@@ -1,0 +1,99 @@
+---
+title: "Logseq Keyboard Shortcuts: Complete Hotkey Reference"
+description: "Keyboard shortcut reference for Logseq: navigation, editing, block operations, text formatting, and view controls — plus how to remap any key."
+---
+
+Logseq is designed to be navigated largely by keyboard. The shortcuts below cover the most useful bindings for navigation, editing, block management, text formatting, and toggling views. All shortcuts are shown for macOS (`Cmd`) and Windows/Linux (`Ctrl`). Where only one modifier is listed, the shortcut is the same on all platforms.
+
+## Navigation
+
+| Shortcut | Action |
+|---|---|
+| `Cmd/Ctrl+K` | Open search / quick page switcher |
+| `Cmd/Ctrl+Shift+P` | Open command palette |
+| `Cmd/Ctrl+[` | Go back (browser-style history) |
+| `Cmd/Ctrl+]` | Go forward |
+| `Alt+Left` | Navigate back |
+| `Alt+Right` | Navigate forward |
+| `g h` | Go to home / today's journal |
+| `g a` | Go to All pages |
+| `g f` | Go to Favorites |
+| `t s` | Open Settings |
+| `t t` | Toggle light/dark theme |
+| `Escape` | Close modal or return focus to editor |
+
+## Editing
+
+| Shortcut | Action |
+|---|---|
+| `Enter` | Create a new block below the current block |
+| `Tab` | Indent the current block (make it a child) |
+| `Shift+Tab` | Outdent the current block |
+| `Backspace` (at start of block) | Merge with block above |
+| `Delete` (at end of block) | Merge with block below |
+| `Cmd/Ctrl+Enter` | Toggle the current block's TODO/DONE state (checkbox) |
+| `Cmd/Ctrl+A` | Select all text in current block |
+| `Cmd/Ctrl+Z` | Undo |
+| `Cmd/Ctrl+Shift+Z` | Redo |
+
+## Block operations
+
+| Shortcut | Action |
+|---|---|
+| `Cmd/Ctrl+Shift+Up` | Move block up |
+| `Cmd/Ctrl+Shift+Down` | Move block down |
+| `Alt+Shift+Up` | Move block up (alternative) |
+| `Alt+Shift+Down` | Move block down (alternative) |
+| `Cmd/Ctrl+Shift+Enter` | Insert a new block above the current block |
+| `Cmd/Ctrl+Delete` | Delete current block |
+| `Cmd/Ctrl+D` | Duplicate block |
+
+## Text formatting
+
+| Shortcut | Action |
+|---|---|
+| `Cmd/Ctrl+B` | Bold |
+| `Cmd/Ctrl+I` | Italic |
+| `Cmd/Ctrl+Shift+H` | Highlight |
+| `Cmd/Ctrl+Shift+S` | Strikethrough |
+| `Cmd/Ctrl+\`` | Inline code |
+
+## Views and panels
+
+| Shortcut | Action |
+|---|---|
+| `Cmd/Ctrl+Shift+G` | Open knowledge graph view |
+| `Cmd/Ctrl+Shift+R` | Toggle right sidebar |
+| `Cmd/Ctrl+Shift+L` | Toggle left sidebar |
+| `t u` | Toggle UI (hide all chrome for focus mode) |
+| `t w` | Toggle wide mode (full-width editor) |
+| `t b` | Toggle display of page brackets `[[ ]]` |
+
+## Slash commands and quick entry
+
+Type `/` anywhere in the editor to open the slash command menu, which gives quick access to insert commands, block templates, page embeds, date pickers, and more. Type to filter the list.
+
+Type `[[` to open the page autocomplete — Logseq creates the page automatically if it does not exist yet.
+
+## Customizing shortcuts
+
+Open **Settings → Keymap** to view the full list of available bindings and reassign any shortcut to a key of your choosing.
+
+<Steps>
+  <Step title="Open Keymap settings">
+    Press `t s` to open Settings, then click the **Keymap** tab.
+  </Step>
+  <Step title="Find the action to remap">
+    Use the search box at the top of the Keymap page to filter by action name or existing shortcut.
+  </Step>
+  <Step title="Click the shortcut and type a new binding">
+    Click the shortcut field next to the action and press the key combination you want to assign. Logseq warns you if the key is already used elsewhere.
+  </Step>
+  <Step title="Save">
+    Changes take effect immediately. Your custom bindings are saved to your graph's config automatically.
+  </Step>
+</Steps>
+
+<Tip>
+  If a shortcut is not working, check whether a browser extension or system-level shortcut is intercepting it before Logseq receives the key event. This is most common in the web app.
+</Tip>

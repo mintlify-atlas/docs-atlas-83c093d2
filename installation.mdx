@@ -1,0 +1,133 @@
+---
+title: "Installing Logseq on Desktop, Web, and Mobile"
+description: "Step-by-step install instructions for Logseq on Linux, macOS, Windows, the web app, and iOS — including the Linux automated installer script."
+---
+
+Logseq runs on all major platforms. The stable file-based version is available as a desktop app for Linux, macOS, and Windows. The DB version (beta) is accessible via the web and a new iOS mobile app.
+
+<Warning>
+  The DB version at [test.logseq.com](https://test.logseq.com) and the iOS mobile app are in **beta** (mobile in alpha). Data loss is possible. Use automated backups and keep a dedicated test graph separate from your important notes until the DB version reaches stable release.
+</Warning>
+
+## Desktop installation
+
+<Tabs>
+  <Tab title="Linux">
+    The recommended way to install Logseq on Linux is the automated installer script. It handles AppImage download, desktop integration, and file associations.
+
+    **Default install (requires sudo for desktop integration):**
+
+    ```bash
+    curl -fsSL https://raw.githubusercontent.com/logseq/logseq/master/scripts/install-linux.sh | bash
+    ```
+
+    **Install a specific version:**
+
+    ```bash
+    curl -fsSL https://raw.githubusercontent.com/logseq/logseq/master/scripts/install-linux.sh | bash -s -- 0.10.14
+    ```
+
+    **User install — no root required:**
+
+    ```bash
+    curl -fsSL https://raw.githubusercontent.com/logseq/logseq/master/scripts/install-linux.sh | bash -s -- --user
+    ```
+
+    The user install places the AppImage under `~/.local/bin` and the `.desktop` file under `~/.local/share/applications`, so no administrator privileges are needed.
+
+    **Manual AppImage install:**
+
+    If you prefer not to run the script, download the `.AppImage` file from the [releases page](https://github.com/logseq/logseq/releases), make it executable, and run it:
+
+    ```bash
+    chmod +x Logseq-linux-x64-<version>.AppImage
+    ./Logseq-linux-x64-<version>.AppImage
+    ```
+
+    <Tip>
+      On some distributions you may need to install `libfuse2` for AppImages to run: `sudo apt install libfuse2` on Debian/Ubuntu.
+    </Tip>
+  </Tab>
+  <Tab title="macOS">
+    1. Go to the [Logseq releases page](https://github.com/logseq/logseq/releases).
+    2. Download the file ending in `-mac-x64.dmg` (Intel) or `-mac-arm64.dmg` (Apple Silicon).
+    3. Open the `.dmg` file and drag **Logseq** into your **Applications** folder.
+    4. Launch Logseq from Applications or Spotlight.
+
+    On first launch, macOS may show a security prompt because Logseq is distributed outside the Mac App Store. If this happens:
+
+    1. Go to **System Settings → Privacy & Security**.
+    2. Scroll down to the security message about Logseq and click **Open Anyway**.
+
+    <Tip>
+      Not sure which chip your Mac has? Click the Apple menu → **About This Mac**. Look for "Apple M" (ARM) or "Intel" in the processor line.
+    </Tip>
+  </Tab>
+  <Tab title="Windows">
+    1. Go to the [Logseq releases page](https://github.com/logseq/logseq/releases).
+    2. Download the file ending in `-win-x64-installer.exe`.
+    3. Run the installer. Windows SmartScreen may show a warning — click **More info → Run anyway** to proceed.
+    4. Logseq launches automatically after installation and adds a shortcut to the Start menu.
+
+    <Note>
+      Logseq requires no special permissions or administrator rights during normal use. The installer itself may request elevation to write to `Program Files`.
+    </Note>
+  </Tab>
+  <Tab title="Web">
+    The web app runs the DB version of Logseq in your browser — no download or install required.
+
+    Open [test.logseq.com](https://test.logseq.com) in a modern browser (Chrome or Edge recommended for full file-system access).
+
+    The web app uses the **Origin Private File System (OPFS)** to store your graph locally in the browser. Your data stays on your device and is not uploaded to any server by default.
+
+    <Warning>
+      The web app runs the DB version which is in beta. It is best suited for evaluation and testing. For production use, download the stable desktop app.
+    </Warning>
+  </Tab>
+  <Tab title="Mobile">
+    A new iOS app for the DB version is available in alpha.
+
+    **iOS (DB version alpha):**
+
+    To participate in the mobile alpha, [complete the enrollment form](https://forms.gle/nfefJv51jUuULbFB9). Once accepted, you will receive a TestFlight invite to install the app.
+
+    **Android:** The Android app is in development and coming soon. To receive updates, fill out the same enrollment form above.
+
+    <Note>
+      The mobile app requires the DB version of Logseq. It is not compatible with the file-based (stable) version. Sync between the mobile app and desktop uses the RTC (Real Time Collaboration) feature, which is also in alpha.
+    </Note>
+  </Tab>
+</Tabs>
+
+## Finding the right release
+
+All releases are published on the [GitHub releases page](https://github.com/logseq/logseq/releases). The release assets follow this naming pattern:
+
+| File suffix | Platform |
+|---|---|
+| `-linux-x64.AppImage` | Linux (64-bit) |
+| `-mac-x64.dmg` | macOS (Intel) |
+| `-mac-arm64.dmg` | macOS (Apple Silicon) |
+| `-win-x64-installer.exe` | Windows (64-bit) |
+
+The latest stable release is always at the top of the releases list. Pre-release builds for the DB version are published to the [GitHub Actions artifacts](https://github.com/logseq/logseq/actions/workflows/build-desktop-release.yml) (requires a GitHub login to download).
+
+## System requirements
+
+Logseq has no special hardware or software requirements for end users. It runs on any modern desktop operating system:
+
+- **Linux:** Any 64-bit distribution released in the last five years. AppImage requires `libfuse2` on some distributions.
+- **macOS:** macOS 10.15 (Catalina) or later.
+- **Windows:** Windows 10 or later (64-bit).
+
+No internet connection is required after the initial download. All data is processed locally.
+
+## Verifying your installation
+
+After launching Logseq for the first time:
+
+1. Click **Add a graph** and choose a local folder (or create a new one).
+2. The journal page for today opens automatically.
+3. Type a bullet and press `Enter` — if text appears and saves, your installation is working correctly.
+
+For next steps, see the [Quickstart guide](/quickstart).

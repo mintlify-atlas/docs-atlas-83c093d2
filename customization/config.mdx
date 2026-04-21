@@ -1,0 +1,139 @@
+---
+title: "Configuring Logseq with config.edn and Settings UI"
+description: "Learn how to edit config.edn for graph-specific settings, use the global config for cross-graph defaults, and configure Logseq through the Settings UI."
+---
+
+Logseq has two layers of configuration: a **Settings UI** for common options, and a `config.edn` file for the full set of graph-level settings. Most day-to-day preferences — theme, language, editor behavior — live in the Settings UI. Power-user options like journal file naming formats, custom CSS paths, and hidden pages are set directly in `config.edn`.
+
+## The config.edn file
+
+`config.edn` is an [EDN](https://github.com/edn-format/edn) (Extensible Data Notation) file stored at `<your-graph-folder>/logseq/config.edn`. It is loaded every time you open a graph. EDN is similar to JSON but uses Clojure-style syntax: maps use `{}`, vectors use `[]`, and keys are prefixed with `:`.
+
+To open it from within Logseq, go to **Settings → General** and click **Edit config.edn**.
+
+### Example config.edn
+
+```edn
+{;; Preferred note format: :markdown or :org
+ :preferred-format :markdown
+
+ ;; Journal page title and file naming
+ :journal/page-title-format "MMM do, yyyy"
+ :journal/file-name-format "yyyy_MM_dd"
+
+ ;; Pages to hide from the left sidebar and graph view
+ :hidden [:logseq/property]
+
+ ;; Default home page (instead of Today's journal)
+ :default-home {:page "My Home"}
+
+ ;; Show page brackets [[ ]] in the editor
+ :ui/show-brackets? false
+
+ ;; Expand block references automatically
+ :ui/auto-expand-block-refs? false
+
+ ;; Enable spell checker (desktop only)
+ :editor/spell-checker? true
+
+ ;; Logical outdenting behavior
+ :editor/logical-outdenting? true
+}
+```
+
+## Common configuration options
+
+<AccordionGroup>
+  <Accordion title=":preferred-format — Markdown or Org-mode">
+    Controls the default file format for new pages. Set to `:markdown` (default) for Markdown files (`.md`) or `:org` for Org-mode files (`.org`).
+
+    ```edn
+    :preferred-format :markdown
+    ```
+
+    Existing files are not converted when you change this setting. Each file keeps its own format based on its extension.
+  </Accordion>
+
+  <Accordion title=":journal/page-title-format — journal date display">
+    The date format string used for the title of journal pages. Uses [date-fns format tokens](https://date-fns.org/docs/format).
+
+    ```edn
+    :journal/page-title-format "MMM do, yyyy"   ;; → "Jan 1st, 2025"
+    :journal/file-name-format "yyyy_MM_dd"       ;; → "2025_01_01"
+    ```
+
+    Change `:journal/file-name-format` separately to control the filename on disk.
+  </Accordion>
+
+  <Accordion title=":hidden — hide pages from sidebar and graph">
+    A vector of page name strings or namespaced keywords to exclude from the left sidebar, graph view, and search results. Useful for hiding internal property pages.
+
+    ```edn
+    :hidden ["Private" "Draft" :logseq/property]
+    ```
+  </Accordion>
+
+  <Accordion title=":default-home — set a custom home page">
+    Replace the daily journal as the page shown on launch. Use `:page` to name any existing page.
+
+    ```edn
+    :default-home {:page "Dashboard"}
+    ```
+
+    Remove the key entirely to return to the default journal behavior.
+  </Accordion>
+
+  <Accordion title=":ui/show-brackets? — toggle [[ ]] visibility">
+    When set to `false`, page link brackets are hidden in reading mode. The links remain active. Defaults to `true`.
+
+    ```edn
+    :ui/show-brackets? false
+    ```
+
+    You can also toggle this from **Settings → Editor → Show page brackets**.
+  </Accordion>
+
+  <Accordion title=":editor/logical-outdenting? — outdent behavior">
+    Controls what happens when you press `Shift+Tab` on a block. When `true`, the block's children move with it (logical outdenting). When `false`, only the block moves and children are re-parented to the block's former parent (direct outdenting).
+
+    ```edn
+    :editor/logical-outdenting? true
+    ```
+  </Accordion>
+
+  <Accordion title=":commands-allowlist — shell command permissions (desktop)">
+    A list of additional shell commands that Logseq's shell integration is allowed to execute. The built-in allowlist already includes `git`, `pandoc`, `ag`, and `grep`.
+
+    ```edn
+    :commands-allowlist ["rg" "fzf"]
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Global config vs. graph-specific config
+
+Logseq maintains two separate configuration files:
+
+| Config file | Scope | How to open |
+|---|---|---|
+| `<graph-folder>/logseq/config.edn` | One graph only | **Settings → General → Edit config.edn** |
+| `<logseq-home>/config.edn` | All graphs | **Settings → General → Edit global config.edn** |
+
+Settings in the graph-specific `config.edn` take precedence over the global config for that graph. Put defaults you want everywhere (like `:preferred-format`) in the global config, and use the per-graph file for overrides.
+
+<Note>
+  The global config file lives in the Logseq application data directory, not inside any graph folder. On macOS this is typically `~/Library/Application Support/Logseq/config.edn`. On Windows it is `%APPDATA%\Logseq\config.edn`.
+</Note>
+
+## Settings UI
+
+Most users will spend more time in the Settings UI than in `config.edn`. Access it from the left toolbar or by pressing `t s`.
+
+| Settings tab | What you configure |
+|---|---|
+| **General** | Theme, language, date format, export format, edit config.edn |
+| **Editor** | Font family, show brackets, logical outdenting, spell check, auto-expand |
+| **Keymap** | View and customize keyboard shortcuts |
+| **Advanced** | Developer mode, HTTP API server (desktop), usage diagnostics |
+
+Changes made through the UI write back to `config.edn` automatically. You do not need to edit the file by hand for options that are exposed in the UI.

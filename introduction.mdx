@@ -1,0 +1,64 @@
+---
+title: "Introduction to Logseq: Local-First Knowledge Base"
+description: "Learn what makes Logseq different — local plain-text storage, bidirectional links, an outliner-based editor, and a rich plugin ecosystem."
+---
+
+Logseq is a privacy-first, open-source platform for knowledge management and collaboration. Every note you write is stored on your own device as plain Markdown or Org-mode text — no vendor lock-in, no cloud dependency. An outliner structure makes it easy to capture hierarchical thoughts, while bidirectional links let ideas connect across your entire knowledge base.
+
+## What is Logseq?
+
+Logseq is built around a simple idea: your notes should belong to you. The application reads and writes files directly on your local filesystem, which means you can open, edit, and back up your notes with any text editor. All links, tasks, tags, and queries are stored inside those plain-text files.
+
+The editor uses an **outliner** model — every paragraph is a bullet (called a *block*), and blocks can be nested, collapsed, and referenced from anywhere. On top of that structure, Logseq adds:
+
+- **Bidirectional links** — type `[[page name]]` to link to a page. Logseq automatically creates the page if it doesn't exist and shows every backlink on that page.
+- **Daily journals** — a fresh journal page is created for each day, giving you a natural place to capture fleeting notes without deciding where to file them.
+- **Queries** — write Datalog queries inside any block to surface tasks, deadlines, or any structured data from across your graph.
+- **PDF annotation** — highlight and annotate PDFs directly inside Logseq, with highlights linked back to the source page.
+- **Task management** — `TODO`, `DOING`, `DONE`, and scheduled/deadline markers work inside any block.
+
+## Key differentiators
+
+| Feature | Logseq |
+|---|---|
+| Storage | Local plain text (Markdown or Org-mode) |
+| Privacy | No account required; data never leaves your device by default |
+| Linking | Bidirectional `[[page links]]` and block references |
+| Queries | Datalog-powered full-graph queries |
+| Extensibility | JavaScript plugin API with a growing community marketplace |
+| Source code | Fully open-source (AGPL-3.0) |
+
+## File version vs. DB version
+
+Logseq has two versions that share the same editing experience but differ in how data is stored.
+
+**File version (stable)** stores each page as a plain-text file on disk. This is the current production release, available for download right now. Your graph is a folder of `.md` or `.org` files you can read and edit with any tool.
+
+**Database version (beta)** replaces the file-per-page model with a SQLite database stored locally. The DB version adds structured properties, typed tags, and real-time collaboration (RTC) sync across devices. It also has a new iOS mobile app (Android coming soon). Because it is still in beta, the Logseq team recommends keeping automated backups and using a dedicated test graph for anything critical.
+
+<Warning>
+  The DB version is in beta and real-time sync (RTC) is in alpha. Data loss is possible. Enable automated backups before using the DB version for important notes.
+</Warning>
+
+## Tech stack
+
+Logseq is written in **Clojure and ClojureScript** — a functional, dynamic language that compiles to JavaScript. The UI layer uses React (via the Rum ClojureScript wrapper). Application state is split between UI atoms and **DataScript**, an in-memory database that implements the Datalog query language. This architecture is what makes Logseq's query system so expressive: every block and page in your graph is an entity in a DataScript database.
+
+The document parser is built in OCaml (the `mldoc` library), which keeps parsing fast and correct across both Markdown and Org-mode syntax.
+
+## Where to go next
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Download Logseq and write your first linked notes in minutes.
+  </Card>
+  <Card title="Installation" icon="download" href="/installation">
+    Platform-specific install instructions for desktop, web, and mobile.
+  </Card>
+  <Card title="Pages and blocks" icon="file-lines" href="/features/pages-and-blocks">
+    Understand the core building blocks of your knowledge graph.
+  </Card>
+  <Card title="Bidirectional links" icon="link" href="/features/bidirectional-links">
+    Connect ideas with `[[page links]]` and explore automatic backlinks.
+  </Card>
+</CardGroup>

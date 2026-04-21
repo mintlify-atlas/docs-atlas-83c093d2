@@ -1,0 +1,109 @@
+---
+title: "Bidirectional Links, Tags, and the Knowledge Graph"
+description: "Discover how [[page links]], #tags, and ((block references)) automatically build a two-way web of connections across your entire Logseq graph."
+---
+
+Bidirectional linking is the mechanism that turns a collection of notes into a connected knowledge graph. When you link to a page with `[[Page Name]]`, Logseq records that connection in both directions: the source block knows it points to the target page, and the target page's **Linked references** panel shows every block that points back to it. You never have to maintain these relationships manually.
+
+## Page links
+
+Wrap any page name in double square brackets to create a link. If the page does not exist yet, Logseq creates it the moment you type the closing brackets.
+
+```markdown
+- Today I read about [[Zettelkasten]] and how it relates to [[Personal Knowledge Management]].
+- My next meeting is with [[Alice]] about the [[Q3 Roadmap]].
+```
+
+Clicking a link navigates to that page. The linked page's **Linked references** section automatically lists every block containing that link.
+
+<Tip>Autocomplete activates after you type `[[`. Start typing the page name and press `Enter` or click to select. Logseq searches existing pages and offers to create a new one if nothing matches.</Tip>
+
+## Tags
+
+The `#tag` syntax is a shorthand for a page link. `#project` and `[[project]]` create the same bidirectional connection — they both link to a page named `project` and appear in that page's linked references.
+
+```markdown
+- Completed the wireframes for the homepage. #design #done
+- [[Product meeting]] notes — #meeting #Q3
+```
+
+Tags are useful for categorical labels where the full `[[...]]` bracket syntax would be visually noisy. Multi-word tags require brackets: `#[[my project]]`.
+
+<Note>Tags and page links are functionally identical in Logseq. Both create a page if one does not exist, and both appear in the target page's Linked references panel.</Note>
+
+## Block references
+
+A block reference embeds a specific block's content by its UUID. Use `((` to open the block search, find the block you want, and press `Enter` to insert the reference.
+
+```markdown
+- See the definition I wrote earlier: ((65a3f2b0-4c1e-4d8a-9f72-1a2b3c4d5e6f))
+```
+
+The referenced block renders inline wherever the reference appears. Any edits to the original block are reflected automatically in every reference. This lets you reuse content across pages without duplication.
+
+### Block embeds
+
+To render a full block (including its children) inline rather than just referencing it, use the `{{embed ((uuid))}}` macro:
+
+```markdown
+{{embed ((65a3f2b0-4c1e-4d8a-9f72-1a2b3c4d5e6f))}}
+```
+
+## Page aliases
+
+You can give a page one or more alternative names using the `alias` property. All alias names route to the original page and appear in link autocomplete.
+
+```markdown
+- alias:: [[PKM]], [[second brain]]
+```
+
+Place this at the top of a page. Now `[[PKM]]` and `[[second brain]]` both link to that page, and their references appear in the same Linked references panel.
+
+## The knowledge graph view
+
+Open the graph view with `g g` or via the left sidebar to see a visual map of all pages and connections in your graph. Each dot is a page; each line is a link between two pages.
+
+- **Zoom** in to see individual page labels.
+- **Click** a node to navigate to that page.
+- **Filter** the graph by page tags, namespaces, or journals to focus on a subset.
+- **Highlight** connected pages by hovering over a node.
+
+The graph grows richer as you write more linked notes. Pages with many incoming links appear as larger nodes, visually surfacing your most-connected ideas.
+
+## Linked and unlinked references
+
+At the bottom of every page, Logseq shows two reference sections:
+
+**Linked references** — blocks that explicitly contain `[[This Page]]` or `#this-page`.
+
+**Unlinked references** — blocks containing the page's name as plain text, without a link. Logseq finds these automatically. Click **Link** next to any unlinked reference to convert it to a proper bidirectional link.
+
+```markdown
+;; This block appears in "Project Alpha"'s Linked references:
+- Started work on [[Project Alpha]] today.
+
+;; This block appears in "Project Alpha"'s Unlinked references:
+- Started work on Project Alpha today.
+```
+
+<Tip>Reviewing unlinked references is a quick way to discover connections you forgot to make explicit. Check them periodically to strengthen your graph.</Tip>
+
+## Namespace pages
+
+Use `/` to create hierarchical namespaces in page names. `[[Work/Meetings/2024-06]]` creates a page nested under `Work/Meetings`. Namespaces let you organize pages into a folder-like hierarchy without using actual file folders, and you can query or filter by namespace prefix.
+
+```markdown
+- [[Work/Meetings/2024-06-10]] — Sprint planning
+- [[Work/Projects/Website Redesign]] — see [[Work/Projects/Website Redesign/Wireframes]]
+```
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Pages and blocks" icon="file-lines" href="/features/pages-and-blocks">
+    Understand the outliner model that underpins every page and link.
+  </Card>
+  <Card title="Queries and search" icon="magnifying-glass" href="/features/queries-and-search">
+    Query linked pages and tags across your entire graph.
+  </Card>
+</CardGroup>

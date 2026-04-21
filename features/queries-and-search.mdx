@@ -1,0 +1,174 @@
+---
+title: "Queries and Search: Find Anything in Your Graph"
+description: "Use full-text search, simple DSL queries, and advanced Datalog to surface tasks, pages, and structured data buried anywhere in your Logseq graph."
+---
+
+Logseq gives you three layers of retrieval: instant full-text search, a human-readable query language for common filters, and full Datalog for complex structured queries. As your graph grows, queries become the primary way to surface information you have written but may have forgotten.
+
+<Note>Logseq's query engine is powered by [DataScript](https://github.com/tonsky/datascript), an in-memory immutable database and Datalog query engine written in ClojureScript. All your blocks and pages are stored as DataScript entities, which means every property and relationship is queryable.</Note>
+
+## Full-text search
+
+Press `Ctrl+K` (or `Cmd+K` on macOS) to open the command palette, then type any word or phrase. Logseq searches all block content, page names, and properties across your graph and shows results in real time.
+
+- Results show the block content and the page it belongs to.
+- Click a result to navigate directly to that block.
+- Use the search bar at the top of the left sidebar for a persistent search field.
+
+## Simple queries (DSL)
+
+Simple queries use a domain-specific language inside the `{{query ...}}` macro. Type `/query` in any block and press `Enter` to insert a query block, then fill in the filter expression.
+
+```markdown
+{{query (task TODO)}}
+```
+
+Query results render as a live table below the query block and update automatically as your notes change.
+
+### Common query filters
+
+<Tabs>
+  <Tab title="Tasks">
+    Find blocks by task status:
+
+    ```markdown
+    {{query (task TODO)}}
+    {{query (task TODO DOING)}}
+    {{query (task DONE)}}
+    {{query (task WAIT CANCELED)}}
+    ```
+  </Tab>
+  <Tab title="Tags and pages">
+    Find blocks that link to a page or use a tag:
+
+    ```markdown
+    {{query [[Project Alpha]]}}
+    {{query (page-tags #project)}}
+    {{query (page-tags #meeting #Q3)}}
+    ```
+  </Tab>
+  <Tab title="Date ranges">
+    Find blocks scheduled or created within a date window. Use relative date keywords like `today`, `yesterday`, `-7d`, or absolute dates.
+
+    ```markdown
+    {{query (between -7d today)}}
+    {{query (between -30d today)}}
+    {{query (between 2024-06-01 2024-06-30)}}
+    ```
+  </Tab>
+  <Tab title="Properties">
+    Find blocks that have a specific property value:
+
+    ```markdown
+    {{query (property type meeting)}}
+    {{query (property status done)}}
+    {{query (property priority high)}}
+    ```
+  </Tab>
+</Tabs>
+
+### Combining filters
+
+Use `and`, `or`, and `not` to combine multiple filters:
+
+```markdown
+{{query (and (task TODO) [[Work]])}}
+{{query (and (task TODO DOING) (between -7d today))}}
+{{query (or [[Project Alpha]] [[Project Beta]])}}
+{{query (and (task TODO) (not [[Someday]]))}}
+```
+
+## Advanced queries (Datalog)
+
+Advanced queries give you direct access to the DataScript database using Datalog syntax. Use them when the DSL does not cover your use case.
+
+Insert an advanced query block with `/advanced query` and fill in the Datalog expression:
+
+```clojure
+{{query [:find (pull ?b [*])
+         :where
+         [?b :block/marker "TODO"]
+         [?b :block/priority "A"]]}}
+```
+
+### Query structure
+
+A Datalog query has three parts:
+
+- `:find` — specifies what to return. `(pull ?b [*])` returns the full block entity.
+- `:in` — optional input variables (rarely needed for inline queries).
+- `:where` — one or more clauses that constrain the result set.
+
+```clojure
+{{query [:find (pull ?b [*])
+         :where
+         [?b :block/marker ?marker]
+         [(contains? #{"TODO" "DOING"} ?marker)]
+         [?b :block/page ?p]
+         [?p :block/journal? true]]}}
+```
+
+This query returns all TODO and DOING tasks on journal pages.
+
+### Useful attributes
+
+| Attribute | Description |
+|---|---|
+| `:block/marker` | Task marker: `"TODO"`, `"DOING"`, `"DONE"`, `"WAIT"`, `"CANCELED"` |
+| `:block/priority` | Priority: `"A"`, `"B"`, `"C"` |
+| `:block/page` | The page entity this block belongs to |
+| `:block/journal?` | `true` if the page is a journal page |
+| `:block/journal-day` | Integer date for journal pages (e.g., `20240610`) |
+| `:block/refs` | Set of page entities this block links to |
+| `:block/content` | Raw text content of the block |
+| `:block/deadline` | Deadline date as an integer |
+| `:block/scheduled` | Scheduled date as an integer |
+
+<CodeGroup>
+
+```clojure High-priority tasks
+{{query [:find (pull ?b [*])
+         :where
+         [?b :block/marker "TODO"]
+         [?b :block/priority "A"]]}}
+```
+
+```clojure Pages tagged with a specific tag
+{{query [:find (pull ?p [*])
+         :where
+         [?p :block/name ?name]
+         [?tag :block/name "project"]
+         [?p :block/refs ?tag]]}}
+```
+
+```clojure Blocks with a deadline this week
+{{query [:find (pull ?b [*])
+         :where
+         [?b :block/deadline ?d]
+         [(>= ?d 20240610)]
+         [(<= ?d 20240616)]]}}
+```
+
+</CodeGroup>
+
+## Query display options
+
+After a query runs, you can adjust how results are displayed using the controls above the result table:
+
+- **Group by page** — group results by the page they belong to (on by default for task queries).
+- **Collapsed** — show the query in a collapsed state by default.
+- **Table view** — switch from the default list to a table layout.
+- **Sort** — sort results by any property column.
+
+You can also define a `:view` function in an advanced query to fully customize how results are rendered.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Task management" icon="check-square" href="/features/task-management">
+    Learn the full task workflow and how to query tasks with deadlines.
+  </Card>
+  <Card title="Pages and blocks" icon="file-lines" href="/features/pages-and-blocks">
+    Understand block properties that make your notes queryable.
+  </Card>
+</CardGroup>

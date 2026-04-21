@@ -1,0 +1,371 @@
+---
+title: 'Logseq CLI Commands: Flags and Output Examples'
+description: 'Complete reference for every logseq CLI command, including flags, accepted arguments, and real terminal output copied from the source README.'
+---
+
+Every command supports `-h` / `--help` to print its usage. Pass `-a <token>` or set `$LOGSEQ_API_SERVER_TOKEN` on any command that supports in-app mode. See [Overview](/cli/overview) for setup instructions.
+
+<AccordionGroup>
+
+  <Accordion title="list — List local graphs">
+    Prints the name of every local DB graph found on your machine, one per line.
+
+    ```bash
+    logseq list
+    ```
+
+    **Output:**
+
+    ```text
+    db-test
+    docs
+    woot
+    ...
+    ```
+
+    No flags beyond `-h`.
+  </Accordion>
+
+  <Accordion title="show — Show graph info">
+    Prints a table of metadata for one or more local DB graphs. Useful for inspecting schema versions and creation details.
+
+    ```bash
+    logseq show <graph> [<graph> ...]
+    ```
+
+    **Arguments:**
+
+    | Argument | Description |
+    |----------|-------------|
+    | `<graph>` | Name or path of the local graph (required, repeatable) |
+
+    **Flags:**
+
+    | Flag | Description |
+    |------|-------------|
+    | `-h` | Print help |
+
+    **Output:**
+
+    ```text
+    $ logseq show db-test
+
+    |                         Name |                                              Value |
+    |------------------------------+----------------------------------------------------|
+    |              Graph directory |                    /Users/me/logseq/graphs/db-test |
+    |             Graph created at |                                     Jul 12th, 2025 |
+    |         Graph schema version |                              {:major 65, :minor 7} |
+    | Graph initial schema version |                              {:major 65, :minor 7} |
+    |      Graph created by commit | https://github.com/logseq/logseq/commit/3c93fd2637 |
+    |            Graph imported by |                                  :cli/create-graph |
+    ```
+  </Accordion>
+
+  <Accordion title="search — Search a DB graph">
+    Searches block titles in a local or in-app graph and prints one matching result per line, similar to `grep`. Defaults to a maximum of 100 results.
+
+    ```bash
+    logseq search <query> [options]
+    ```
+
+    **Arguments:**
+
+    | Argument | Description |
+    |----------|-------------|
+    | `<query>` | One or more search terms |
+
+    **Flags:**
+
+    | Flag | Long form | Description |
+    |------|-----------|-------------|
+    | `-g` | `--graph` | Local graph to search |
+    | `-a` | `--api-server-token` | Token to search the current in-app graph |
+    | `-l` | `--limit` | Max number of results (default: 100) |
+    | `-r` | `--raw` | Print raw response |
+    | `-h` | `--help` | Print help |
+
+    **Examples:**
+
+    ```bash
+    # Search a local graph
+    $ logseq search page -g woot
+    Search found 23 results:
+    Node page
+    Annotation page
+    ...
+
+    # Search the current in-app graph
+    $ logseq search woot -a my-token
+    Search found 100 results:
+    dev:db-export woot woot.edn && dev:create woot2 woot.edn
+    dev:diff-graphs woot woot2
+    ...
+
+    # Authenticate with an environment variable instead
+    $ export LOGSEQ_API_SERVER_TOKEN=my-token
+    $ logseq search woot
+    ...
+    ```
+  </Accordion>
+
+  <Accordion title="query — Query a DB graph">
+    Queries a local or in-app graph. Supports several query types depending on the target:
+
+    - **Local graph**: datalog query (`:find` syntax) or an entity query (integer IDs, UUID strings, or `:db/ident` keywords)
+    - **In-app graph**: datalog query or a simple query (e.g., `(task DOING)`)
+
+    ```bash
+    logseq query <query> [options]
+    ```
+
+    **Arguments:**
+
+    | Argument | Description |
+    |----------|-------------|
+    | `<query>` | Query string or entity identifiers |
+
+    **Flags:**
+
+    | Flag | Long form | Description |
+    |------|-----------|-------------|
+    | `-g` | `--graphs` | Local graph(s) to query (repeatable) |
+    | `-a` | `--api-server-token` | Token to query the current in-app graph |
+    | `-p` | `--properties-readable` | Show property values instead of IDs (local entity queries) |
+    | `-t` | `--title-query` | Invoke local query on `:block/title` |
+    | `-h` | `--help` | Print help |
+
+    **Examples:**
+
+    ```bash
+    # Entity query: fetch by integer ID and :db/ident keyword
+    $ logseq query 10 :logseq.class/Tag -g woot
+    ({:db/id 10,
+      :db/ident :logseq.kv/graph-git-sha,
+      :kv/value "f736895b1b-dirty"}
+     {:block/uuid #uuid "00000002-5389-0208-3000-000000000000",
+      :block/updated-at 1751990934670,
+      :logseq.property.class/extends #{{:db/id 1}},
+      :block/created-at 1751990934670,
+      :logseq.property/built-in? true,
+      :block/tags #{{:db/id 2}},
+      :block/title "Tag",
+      :db/id 2,
+      :db/ident :logseq.class/Tag,
+      :block/name "tag"})
+
+    # Datalog query against a local graph
+    $ logseq query '[:find (pull ?b [*]) :where [?b :kv/value]]' -g woot
+    [{:db/id 5, :db/ident :logseq.kv/db-type, :kv/value "db"}
+     {:db/id 6,
+      :db/ident :logseq.kv/schema-version,
+      :kv/value {:major 65, :minor 7}}
+    ...
+
+    # Simple query against the current in-app graph
+    $ logseq query '(task DOING)' -a my-token
+     [{:journalDay 20250717,
+       :name "jul 17th, 2025",
+       :title "Jul 17th, 2025",
+       :type "journal",
+       :uuid "00000001-2025-0717-0000-000000000000",
+       :id 36418,
+       :content "Jul 17th, 2025"},
+      :title
+      "DOING Logseq CLI\nid:: 68795144-e5f6-48e8-849d-79cd6473b952\n:LOGBOOK:\nCLOCK: [2025-07-17 Thu 12:37:09]\n:END:",
+      ...
+    ```
+  </Accordion>
+
+  <Accordion title="export — Export graph as Markdown">
+    Exports a local graph to a ZIP file of Markdown files, matching the in-app export format. **Local graphs only.**
+
+    ```bash
+    logseq export [options]
+    ```
+
+    **Flags:**
+
+    | Flag | Long form | Description |
+    |------|-----------|-------------|
+    | `-g` | `--graph` | Local graph to export |
+    | `-f` | `--file` | File path to save the export |
+    | `-h` | `--help` | Print help |
+
+    **Example:**
+
+    ```bash
+    $ logseq export -g yep
+    Exported 41 pages to yep_markdown_1756128259.zip
+    ```
+  </Accordion>
+
+  <Accordion title="export-edn — Export graph as EDN">
+    Exports a local or in-app graph to an EDN file. EDN exports include properties, classes, and pages and can be re-imported with `import-edn`.
+
+    ```bash
+    logseq export-edn [options]
+    ```
+
+    **Flags:**
+
+    | Flag | Long form | Description |
+    |------|-----------|-------------|
+    | `-g` | `--graph` | Local graph to export |
+    | `-a` | `--api-server-token` | Token to export the current in-app graph |
+    | `-f` | `--file` | File path to save the export |
+    | `-T` | `--include-timestamps?` | Include timestamps in the export |
+    | `-e` | `--exclude-namespaces` | Property/class namespaces to exclude |
+    | `-b` | `--exclude-built-in-pages?` | Exclude built-in pages |
+    | `-F` | `--exclude-files?` | Exclude `:file/path` files |
+    | `-t` | `--export-type` | Export type (default: `graph`) |
+    | `-h` | `--help` | Print help |
+
+    **Examples:**
+
+    ```bash
+    # Export current in-app graph
+    $ logseq export-edn -a my-token
+    Exported 16 properties, 3 classes and 16 pages to yep_1763407592.edn
+
+    # Export local graph to a specific file
+    $ logseq export-edn -g woot -f woot.edn
+    Exported 16 properties, 1 classes and 36 pages to woot.edn
+    ```
+  </Accordion>
+
+  <Accordion title="import-edn — Import from EDN">
+    Imports properties, classes, and pages from an EDN file into a local or in-app graph. The EDN file is typically produced by `export-edn`.
+
+    ```bash
+    logseq import-edn -f <file> [options]
+    ```
+
+    **Flags:**
+
+    | Flag | Long form | Description |
+    |------|-----------|-------------|
+    | `-f` | `--file` | EDN file to import (required) |
+    | `-g` | `--graph` | Local graph to import into |
+    | `-a` | `--api-server-token` | Token to import into the current in-app graph |
+    | `-h` | `--help` | Print help |
+
+    **Example:**
+
+    ```bash
+    $ logseq import-edn -f woot-ontology.edn
+    Imported 16 properties, 1 classes and 0 pages!
+    ```
+  </Accordion>
+
+  <Accordion title="append — Append text to current page">
+    Appends the given text to the current page of the open in-app graph. **In-app graph only** — requires the HTTP API server to be running.
+
+    ```bash
+    logseq append <text> [options]
+    ```
+
+    **Arguments:**
+
+    | Argument | Description |
+    |----------|-------------|
+    | `<text>` | Text to append (required) |
+
+    **Flags:**
+
+    | Flag | Long form | Description |
+    |------|-----------|-------------|
+    | `-a` | `--api-server-token` | Token to connect to the in-app graph (required) |
+    | `-h` | `--help` | Print help |
+
+    **Example:**
+
+    ```bash
+    $ logseq append add this text -a my-token
+    Success!
+    ```
+  </Accordion>
+
+  <Accordion title="validate — Validate a local graph">
+    Reads a local DB graph and checks it for validation errors. Exits with code 1 if errors are found, making it suitable for CI pipelines. **Local graphs only.**
+
+    ```bash
+    logseq validate -g <graph> [options]
+    ```
+
+    **Flags:**
+
+    | Flag | Long form | Description |
+    |------|-----------|-------------|
+    | `-g` | `--graphs` | Local graph(s) to validate (required, repeatable) |
+    | `-o` | `--open-schema` | Allow extra keys/attributes (open schema validation) |
+    | `-h` | `--help` | Print help |
+
+    **Example:**
+
+    ```bash
+    $ logseq validate -g woot
+    Read graph woot with counts: {:entities 317, :pages 159, :blocks 147, :classes 17, :properties 112, :objects 64, :property-pairs 669, :datoms 3964}
+    Valid!
+    ```
+
+    <Tip>
+      Use `logseq validate` in a GitHub Actions step to automatically catch graph corruption or schema drift on every push.
+    </Tip>
+  </Accordion>
+
+  <Accordion title="mcp-server — Start an MCP server">
+    Starts a [Model Context Protocol](https://modelcontextprotocol.io) server that exposes your graph to AI tools and agents. Runs as a Streamable HTTP server by default; pass `--stdio` for stdio transport.
+
+    The server can target a local graph file (including a raw `.sqlite` path) or the current in-app graph.
+
+    ```bash
+    logseq mcp-server [options]
+    ```
+
+    **Flags:**
+
+    | Flag | Long form | Default | Description |
+    |------|-----------|---------|-------------|
+    | `-g` | `--graph` | — | Local graph name or `.sqlite` path |
+    | `-a` | `--api-server-token` | — | Token to connect to the in-app graph |
+    | `-p` | `--port` | `12315` | Port for the Streamable HTTP server |
+    | `—` | `--host` | `127.0.0.1` | Host for the Streamable HTTP server |
+    | `-s` | `--stdio` | — | Run as stdio transport instead of HTTP |
+    | `-h` | `--help` | — | Print help |
+
+    **Examples:**
+
+    ```bash
+    # Start against a named local graph
+    $ logseq mcp-server -g yep
+    MCP Streamable HTTP Server started on 127.0.0.1:12315
+
+    # Start against a local graph file path
+    $ logseq mcp-server -g ~/Downloads/logseq_db_yep_1751032977.sqlite
+    MCP Streamable HTTP Server started on 127.0.0.1:12315
+    ```
+  </Accordion>
+
+  <Accordion title="help — Print command help">
+    Prints the usage information for a given command. You can also pass `-h` to any command directly.
+
+    ```bash
+    logseq help <command>
+    ```
+
+    **Arguments:**
+
+    | Argument | Description |
+    |----------|-------------|
+    | `<command>` | Name of the command to describe (required) |
+
+    **Example:**
+
+    ```bash
+    $ logseq help query
+    Usage: logseq query [args] [options]
+    ...
+    ```
+  </Accordion>
+
+</AccordionGroup>

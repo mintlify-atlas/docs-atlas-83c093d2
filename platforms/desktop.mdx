@@ -1,0 +1,99 @@
+---
+title: "Logseq Desktop App: macOS, Windows, and Linux"
+description: "Install the Logseq desktop app on macOS, Windows, or Linux. Covers desktop-only features: filesystem access, PDF viewer, HTTP API server, and auto-update."
+---
+
+The Logseq desktop app is built on [Electron](https://www.electronjs.org/) and runs on macOS, Windows, and Linux. It gives you direct filesystem access to your graph files, a built-in PDF viewer, shell command execution, a local HTTP API server for programmatic access, and auto-update support — capabilities that are not available in the web app.
+
+## Download and install
+
+Download the latest release from the [Logseq releases page](https://github.com/logseq/logseq/releases). Each release includes signed installers for all three platforms.
+
+<Tabs>
+  <Tab title="macOS">
+    Download the `.dmg` file for your architecture:
+
+    - **Apple Silicon (M1/M2/M3):** `Logseq-darwin-arm64-<version>.dmg`
+    - **Intel:** `Logseq-darwin-x64-<version>.dmg`
+
+    Open the `.dmg`, drag Logseq to your **Applications** folder, and launch it. macOS may ask you to confirm opening an app from the internet on first launch — click **Open**.
+
+    <Note>
+      Logseq is notarized for macOS. If Gatekeeper blocks the launch, right-click the app and choose **Open** to bypass the check.
+    </Note>
+  </Tab>
+  <Tab title="Windows">
+    Download the `.exe` installer:
+
+    - **x64:** `Logseq-win-x64-<version>-installer.exe`
+    - **ARM64:** `Logseq-win-arm64-<version>-installer.exe`
+
+    Run the installer and follow the prompts. Logseq installs to your user directory by default and does not require administrator privileges.
+  </Tab>
+  <Tab title="Linux">
+    Use the automated installer script for the recommended setup:
+
+    ```bash
+    # Install the latest version
+    curl -fsSL https://raw.githubusercontent.com/logseq/logseq/master/scripts/install-linux.sh | bash
+
+    # Install a specific version
+    curl -fsSL https://raw.githubusercontent.com/logseq/logseq/master/scripts/install-linux.sh | bash -s -- 0.10.14
+
+    # User-specific install (no root required)
+    curl -fsSL https://raw.githubusercontent.com/logseq/logseq/master/scripts/install-linux.sh | bash -s -- --user
+    ```
+
+    Alternatively, download the `.AppImage` directly from the releases page and make it executable:
+
+    ```bash
+    chmod +x Logseq-linux-x64-<version>.AppImage
+    ./Logseq-linux-x64-<version>.AppImage
+    ```
+  </Tab>
+</Tabs>
+
+## Desktop-only features
+
+The desktop app unlocks capabilities that require operating system access:
+
+| Feature | Description |
+|---|---|
+| **Filesystem access** | Reads and writes `.md` and `.org` files directly to disk. Works with any external editor or sync tool. |
+| **PDF viewer and annotation** | Open PDF files inside Logseq, highlight text, and create linked block annotations. |
+| **Shell commands** | Execute whitelisted shell commands (`git`, `pandoc`, `ag`, `grep`, and others you add to `:commands-allowlist`) from within pages. |
+| **Local HTTP API server** | Run a Fastify server on `127.0.0.1:12315` to access the full Logseq API from scripts, plugins, or the CLI. |
+| **Keychain integration** | Store and retrieve secrets (such as API tokens) in the system keychain. |
+
+## Local HTTP API server
+
+The desktop app includes a local HTTP API server that exposes Logseq's plugin API over HTTP. This enables CLI tools, external scripts, and MCP clients to interact with a running Logseq instance.
+
+**To enable the server:**
+
+1. Open **Settings → Advanced**.
+2. Find the **HTTP API Server** section and click **Start server**.
+3. The server listens on `http://127.0.0.1:12315` by default.
+
+The server also optionally exposes an [MCP](https://modelcontextprotocol.io/) endpoint at `/mcp` for AI assistant integrations. Enable **MCP** in the same settings section.
+
+<Note>
+  The server binds to `127.0.0.1` only, so it is not accessible from other machines on your network. Authentication tokens can be configured in the server settings to restrict access.
+</Note>
+
+## Updating
+
+The desktop app checks for updates automatically on launch when auto-update is enabled (the default). When an update is downloaded, a prompt appears in the bottom-right corner. Click **Install and restart** to apply it.
+
+To check for updates manually:
+
+1. Open **Settings → General**.
+2. Click **Check for updates**.
+
+You can also download a new installer directly from the [releases page](https://github.com/logseq/logseq/releases) and run it over an existing installation. Your graphs and settings are not affected.
+
+To disable auto-update, go to **Settings → Advanced** and turn off **Auto updater**.
+
+## Spell check
+
+Spell check is available in the desktop app and can be toggled from **Settings → Editor → Spell checker**. A restart is required to apply the change.

@@ -1,0 +1,149 @@
+---
+title: "Sync and Real-Time Collaboration in Logseq DB"
+description: "RTC lets you sync DB graphs across devices and collaborate with others in real time, backed by a WebSocket protocol and optional self-hosted sync server."
+---
+
+Real-Time Collaboration (RTC) is Logseq's sync system for DB graphs. It lets you keep a graph in sync across multiple devices, or invite others to collaborate on the same graph simultaneously. Changes propagate through a WebSocket connection and merge automatically — no manual conflict resolution required. RTC is fundamentally different from file-based sync: because your data lives in SQLite, the sync layer works with individual database transactions rather than whole-file diffs.
+
+<Warning>
+  RTC is currently in **alpha**. You may encounter data loss, sync failures, or breaking changes during this period. Use a dedicated test graph and maintain regular backups before relying on RTC for important data.
+</Warning>
+
+## How RTC works
+
+RTC uses a client-server WebSocket protocol. Each write to your local DB graph generates a transaction (`tx`), which is sent to the sync server. The server applies transactions in order and broadcasts them to other connected clients. Clients re-apply incoming transactions on top of their local state.
+
+The sync server can be:
+
+- **Logseq's hosted service** — available to RTC alpha participants via the form below
+- **Self-hosted Node.js adapter** — run on your own infrastructure using the `deps/db-sync` package
+
+Both options use the same protocol, so you can switch between them by pointing the client at a different server URL.
+
+## Joining the RTC alpha
+
+<Steps>
+  <Step title="Sign up for access">
+    Fill out the [RTC alpha sign-up form](https://forms.gle/YSyF4WfKPSDuwyjH6) to request access to the hosted sync service.
+  </Step>
+  <Step title="Wait for confirmation">
+    The Logseq team reviews requests and sends access credentials by email. Join the `#sync-test` channel on Discord to follow updates.
+  </Step>
+  <Step title="Open the DB version app">
+    Go to [https://test.logseq.com](https://test.logseq.com) or use a desktop build with DB version support. Create or open a DB graph.
+  </Step>
+  <Step title="Enable RTC sync">
+    Open **Graph settings** and navigate to the **Sync** section. Enter the credentials you received and click **Enable sync**.
+  </Step>
+  <Step title="Connect a second device">
+    Sign in with the same credentials on another device or browser. Your graph will appear in the graph list and begin syncing automatically.
+  </Step>
+</Steps>
+
+## Joining the mobile alpha
+
+The DB version has a dedicated iOS app with built-in RTC support. Android support is in progress.
+
+<Steps>
+  <Step title="Sign up for the mobile alpha">
+    Fill out the [mobile alpha sign-up form](https://forms.gle/nfefJv51jUuULbFB9) to request access to the iOS TestFlight build.
+  </Step>
+  <Step title="Install via TestFlight">
+    You will receive a TestFlight invitation link. Install the Logseq DB app through TestFlight on your iPhone or iPad.
+  </Step>
+  <Step title="Sign in and sync">
+    Open the app, sign in with your Logseq account, and your synced graphs will appear automatically. Join the `#mobile-test` Discord channel for support and updates.
+  </Step>
+</Steps>
+
+## Self-hosted sync server
+
+The `deps/db-sync` package provides a Node.js adapter that implements the same sync protocol as the hosted service. Use it if you want to keep all data on infrastructure you control.
+
+### Prerequisites
+
+- Node.js (check the repository root for the required version)
+- An authentication provider compatible with Amazon Cognito's JWKS endpoint (or adapt the adapter for your auth system)
+
+### Build and run the adapter
+
+<Steps>
+  <Step title="Build the Node.js adapter">
+    ```bash
+    cd deps/db-sync
+    npm run build:node-adapter
+    ```
+  </Step>
+  <Step title="Configure environment variables">
+    ```bash
+    export DB_SYNC_PORT=8787
+    export DB_SYNC_DATA_DIR=/var/data/logseq-sync
+    export DB_SYNC_STORAGE_DRIVER=sqlite
+    export DB_SYNC_ASSETS_DRIVER=filesystem
+    export COGNITO_ISSUER=https://cognito-idp.us-east-1.amazonaws.com/<your-pool-id>
+    export COGNITO_CLIENT_ID=<your-client-id>
+    export COGNITO_JWKS_URL=https://cognito-idp.us-east-1.amazonaws.com/<your-pool-id>/.well-known/jwks.json
+    ```
+  </Step>
+  <Step title="Start the adapter">
+    ```bash
+    node worker/dist/node-adapter.js
+    ```
+
+    The server listens on the port you set in `DB_SYNC_PORT` (default `8787`).
+  </Step>
+  <Step title="Point Logseq at your server">
+    In **Graph settings → Sync**, set the server URL to your adapter's address (e.g., `http://localhost:8787` for local testing or your public domain for production).
+  </Step>
+</Steps>
+
+### Environment variable reference
+
+| Variable | Description |
+|---|---|
+| `DB_SYNC_PORT` | HTTP server port (default `8787`) |
+| `DB_SYNC_DATA_DIR` | Directory for SQLite files and assets |
+| `DB_SYNC_STORAGE_DRIVER` | Storage backend — set to `sqlite` |
+| `DB_SYNC_ASSETS_DRIVER` | Asset storage backend — set to `filesystem` |
+| `DB_SYNC_BASE_URL` | External base URL for asset links |
+| `DB_SYNC_ADMIN_TOKEN` | Admin token for operator graph deletion endpoints |
+| `COGNITO_ISSUER` | Cognito issuer URL for JWT verification |
+| `COGNITO_CLIENT_ID` | Cognito app client ID |
+| `COGNITO_JWKS_URL` | JWKS endpoint URL for token validation |
+| `SENTRY_DSN` | Sentry DSN for error reporting (optional) |
+
+### Running tests
+
+```bash
+cd deps/db-sync
+npm run test:node-adapter
+```
+
+## Automated backups
+
+RTC syncs your graph to a server, but that is not a substitute for backups. The server holds a copy of your data, but a bug in the sync protocol or a misconfigured self-hosted server can cause data loss.
+
+**Recommended backup approaches:**
+
+- **Export from the app:** Use **Graph settings → Export → SQLite DB** to download a point-in-time snapshot of your local graph database.
+- **Backup the sync server's data directory:** If you self-host, include `DB_SYNC_DATA_DIR` in your regular backup job (cron + rsync, Time Machine, etc.).
+- **Download a graph snapshot** using the admin tooling in `deps/db-sync`:
+  ```bash
+  cd deps/db-sync
+  yarn download-graph-db --graph-id <your-graph-id> --admin-token <token>
+  ```
+  This writes a local SQLite file you can archive.
+
+<Info>
+  For production self-hosted deployments, consider running the Cloudflare Worker variant (`deps/db-sync/worker/`) with D1 as the storage backend. D1 provides automatic replication and point-in-time recovery without managing your own SQLite files.
+</Info>
+
+## Collaboration model
+
+When multiple users share a graph via RTC, each user's writes are sent as transactions to the server. The server serializes all transactions and sends them to every connected client. Logseq's sync layer applies incoming transactions in the order the server assigns, so all clients converge to the same state.
+
+Concurrent edits to the same block are handled by last-write-wins at the transaction level. Concurrent edits to different blocks or properties merge without conflict.
+
+<Note>
+  Granular permission controls (read-only collaborators, per-graph access rules) are not yet available in the alpha. All users with access to a graph can read and write it.
+</Note>

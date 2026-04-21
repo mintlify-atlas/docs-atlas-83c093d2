@@ -1,0 +1,98 @@
+---
+title: 'Logseq CLI: Automate and Script DB Graph Workflows'
+description: 'Install and configure the @logseq/cli npm package to automate, validate, and script against Logseq DB graphs locally or via the desktop HTTP API.'
+---
+
+The Logseq CLI (`@logseq/cli`) is an npm package that lets you work with Logseq DB graphs from the terminal. You can run it offline against local graph files, or connect it to a running desktop app via the HTTP API server to interact with your current open graph.
+
+<Note>
+  The CLI only supports **DB graphs** (database version). File-based Markdown graphs are not supported.
+</Note>
+
+## Use cases
+
+- **CI/CD automation** — validate graph integrity on every commit with `logseq validate`
+- **Graph inspection** — query and search graphs without opening the app
+- **Data export and import** — export graphs to EDN or Markdown, import EDN back into a graph
+- **MCP server** — expose your graph to AI tools via the Model Context Protocol
+- **Scripting** — pipe graph data into other tools using familiar shell patterns
+
+## How the two modes work
+
+| Mode | Requires app | How to activate |
+|------|-------------|-----------------|
+| **Local graph** (offline) | No | Pass `-g <graph-name>` or `-g <path/to/graph.sqlite>` |
+| **In-app graph** | Yes (desktop app running) | Pass `-a <token>` or set `$LOGSEQ_API_SERVER_TOKEN` |
+
+Most commands support both modes. Three commands are mode-specific:
+
+- `append` — in-app only
+- `validate` — local only
+- `export` — local only
+
+## Initial setup
+
+<Steps>
+  <Step title="Install the CLI globally">
+    Install `@logseq/cli` from npm:
+
+    ```bash
+    npm install -g @logseq/cli
+    ```
+
+    Verify the installation:
+
+    ```bash
+    logseq -h
+    ```
+  </Step>
+
+  <Step title="Install the database version of Logseq">
+    The CLI requires the [database version](https://github.com/logseq/logseq/#-database-version) of the desktop app to be installed. Without it, local graph commands will not find any graphs.
+  </Step>
+
+  <Step title="(Optional) Enable the HTTP API server for in-app commands">
+    To run commands against your currently open graph:
+
+    1. Open the Logseq desktop app.
+    2. Go to **Settings → Features** and enable **HTTP API Server**.
+    3. Copy the generated token.
+
+    Set the token once as an environment variable so you don't need to pass it on every command:
+
+    ```bash
+    export LOGSEQ_API_SERVER_TOKEN=your-token-here
+    ```
+
+    Or pass it per command with the `-a` flag:
+
+    ```bash
+    logseq search "meeting notes" -a your-token-here
+    ```
+  </Step>
+</Steps>
+
+## Authentication
+
+In-app commands authenticate against the desktop HTTP API server using a token. You can provide it two ways:
+
+- **Environment variable** (recommended for scripts and CI): `LOGSEQ_API_SERVER_TOKEN`
+- **Flag**: `-a <token>` on any command that supports it
+
+## Commands summary
+
+| Command | Description | Local | In-app |
+|---------|-------------|-------|--------|
+| `list` | List all local graphs | Yes | — |
+| `show <graph>` | Print graph metadata | Yes | — |
+| `search <query>` | Search block titles | Yes | Yes |
+| `query <query>` | Run datalog or entity query | Yes | Yes |
+| `export` | Export graph as Markdown | Yes | — |
+| `export-edn` | Export graph as EDN | Yes | Yes |
+| `import-edn` | Import EDN into a graph | Yes | Yes |
+| `append <text>` | Append text to current page | — | Yes |
+| `validate` | Validate graph integrity | Yes | — |
+| `mcp-server` | Start MCP server | Yes | Yes |
+| `help` | Print command help | — | — |
+
+See [Commands](/cli/commands) for full flag reference and output examples.

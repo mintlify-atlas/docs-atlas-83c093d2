@@ -1,0 +1,41 @@
+---
+title: "Logseq Plugin API: Extend Your Knowledge Graph"
+description: "The Logseq Plugin API lets you build JavaScript or TypeScript plugins that add commands, UI elements, and deep graph integration to Logseq."
+---
+
+The Logseq Plugin API is a JavaScript and TypeScript API that lets you extend Logseq with custom functionality. Plugins can add slash commands, toolbar items, and sidebar panels; read and write blocks and pages; run Datalog queries against your graph; and respond to user-driven events. The API is exposed through a global `logseq` object that your plugin code accesses at runtime.
+
+<Note>
+  Plugins require the **desktop app**. The Logseq web build (`test.logseq.com`) does not load third-party plugins. If you need web support, you can sideload a plugin in developer mode on a locally served build.
+</Note>
+
+## What plugins can do
+
+- **Add slash commands** — register custom `/commands` that appear in the editor autocomplete and run arbitrary logic when triggered.
+- **Add toolbar and UI items** — inject buttons into the toolbar, left sidebar, or right sidebar panels.
+- **Read and write graph data** — get, insert, update, and remove blocks and pages; traverse the block tree; read and write block properties.
+- **Query the graph** — run Datalog queries with `logseq.DB.q` or raw DataScript queries with `logseq.DB.datascript_query`.
+- **Manage DB graph structure** — create tags, assign properties, and extend the schema (DB version graphs only).
+- **Show notifications** — surface messages to the user with `logseq.UI.show_msg`.
+- **Access assets** — resolve asset URLs with `logseq.Assets.make_asset_url`.
+
+## Plugin marketplace
+
+The plugin marketplace is built into the desktop app. Open **Settings → Plugins** to browse and install community plugins with one click. The community catalog is maintained at [github.com/logseq/marketplace](https://github.com/logseq/marketplace).
+
+To publish your plugin to the marketplace, submit a pull request to that repository following its contribution guide.
+
+## Official API reference
+
+The interactive API reference — including type signatures, hook names, and full parameter documentation — is hosted at [plugins-doc.logseq.com](https://plugins-doc.logseq.com/).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Getting started" icon="rocket" href="/plugins/getting-started">
+    Create your first plugin, set up the manifest, and register slash commands.
+  </Card>
+  <Card title="API reference" icon="code" href="/plugins/api-reference">
+    Explore every namespace: Editor, App, DB, UI, Assets, and DB Graph APIs.
+  </Card>
+</CardGroup>

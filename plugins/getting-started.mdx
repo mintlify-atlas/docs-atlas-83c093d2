@@ -1,0 +1,185 @@
+---
+title: "Build Your First Logseq Plugin: Manifest to Slash Commands"
+description: "Learn how to scaffold a Logseq plugin, define a manifest, register slash commands, and load the plugin in developer mode on the desktop app."
+---
+
+A Logseq plugin is a JavaScript bundle loaded by the desktop app at startup. Your code runs inside a sandboxed iframe and communicates with the Logseq process through the `logseq` global object. This page walks you through creating a plugin from scratch and loading it locally for development.
+
+## Prerequisites
+
+- Logseq desktop app installed (plugin development is desktop-only)
+- Node.js 18 or later
+- Basic familiarity with JavaScript or TypeScript
+
+## Create your plugin
+
+<Steps>
+  <Step title="Create a project folder">
+    Make a new directory and initialise a Node.js package:
+
+    ```bash
+    mkdir my-logseq-plugin
+    cd my-logseq-plugin
+    npm init -y
+    ```
+  </Step>
+
+  <Step title="Write the plugin manifest">
+    Logseq reads plugin metadata from a `logseq` key in `package.json`. Open `package.json` and add the required fields:
+
+    ```json
+    {
+      "name": "my-logseq-plugin",
+      "version": "0.1.0",
+      "main": "index.js",
+      "logseq": {
+        "id": "my-logseq-plugin",
+        "title": "My Logseq Plugin",
+        "description": "A starter plugin that inserts a greeting.",
+        "icon": "logo.svg"
+      }
+    }
+    ```
+
+    The `logseq.id` field must be globally unique. Use a namespaced string such as `your-username-plugin-name`.
+  </Step>
+
+  <Step title="Write the entry point">
+    Create `index.js` with a `main` function passed to `logseq.ready`. The `ready` callback fires once Logseq has fully loaded and the plugin API is available:
+
+    ```javascript
+    logseq.ready(main).catch(console.error)
+
+    async function main() {
+      logseq.Editor.registerSlashCommand('Hello World', async () => {
+        await logseq.Editor.insertAtEditingCursor('Hello, World! 👋')
+      })
+    }
+    ```
+
+    `logseq.ready` accepts either a callback function or an object of hooks. Always attach `.catch(console.error)` so startup errors are visible in the developer console.
+  </Step>
+
+  <Step title="Load the plugin in developer mode">
+    1. Open Logseq desktop and go to **Settings → Advanced**.
+    2. Enable **Developer mode**.
+    3. Open **Settings → Plugins** and click **Load unpacked plugin**.
+    4. Select your plugin's root folder (the one containing `package.json`).
+
+    The plugin loads immediately. To reload after making changes, click the reload icon next to the plugin name in the Plugins panel.
+  </Step>
+
+  <Step title="Test your slash command">
+    Open any page in Logseq, start editing a block, and type `/Hello World`. Select the command from the autocomplete list. The text `Hello, World! 👋` is inserted at the cursor.
+  </Step>
+</Steps>
+
+## Registering commands and UI items
+
+### Slash commands
+
+Slash commands appear in the editor autocomplete when the user types `/`. Register them inside `logseq.ready`:
+
+```javascript
+logseq.Editor.registerSlashCommand('Insert date', async () => {
+  const date = new Date().toISOString().split('T')[0]
+  await logseq.Editor.insertAtEditingCursor(date)
+})
+```
+
+### Simple commands (keyboard shortcuts)
+
+Simple commands can be bound to a keyboard shortcut and optionally added to the command palette:
+
+```javascript
+logseq.App.registerCommand('toggle-sidebar', {
+  key: 'toggle-sidebar',
+  label: 'Toggle right sidebar',
+  keybinding: { binding: 'ctrl+shift+r' },
+}, () => {
+  logseq.App.setRightSidebarVisible('toggle')
+})
+```
+
+### Toolbar items
+
+Inject a button into the Logseq toolbar by registering a UI item. The `slot` value controls the insertion point, and `template` is an HTML string rendered into a sandboxed context:
+
+```javascript
+logseq.App.registerUIItem('toolbar', {
+  key: 'my-toolbar-btn',
+  template: '<a data-on-click="openPanel" class="button">My Plugin</a>',
+})
+```
+
+## Plugin settings schema
+
+Use `logseq.useSettingsSchema` to declare typed settings that appear in the Logseq plugin settings panel. Call it before `logseq.ready`:
+
+```javascript
+logseq.useSettingsSchema([
+  {
+    key: 'greeting',
+    type: 'string',
+    default: 'Hello',
+    title: 'Greeting text',
+    description: 'The text inserted by the Hello World command.',
+  },
+  {
+    key: 'enableFeature',
+    type: 'boolean',
+    default: true,
+    title: 'Enable feature',
+    description: 'Toggle the feature on or off.',
+  },
+])
+
+logseq.ready(main).catch(console.error)
+
+async function main() {
+  const { greeting } = logseq.settings
+
+  logseq.Editor.registerSlashCommand('Hello World', async () => {
+    await logseq.Editor.insertAtEditingCursor(`${greeting}, World! 👋`)
+  })
+}
+```
+
+Available setting types are `string`, `number`, `boolean`, `enum`, `object`, and `heading`.
+
+## TypeScript support
+
+Install the official type definitions to get autocompletion and inline documentation:
+
+```bash
+npm install --save-dev @logseq/libs
+```
+
+Then import the type stubs at the top of your entry file:
+
+```typescript
+import '@logseq/libs'
+
+logseq.ready(main).catch(console.error)
+
+async function main(): Promise<void> {
+  logseq.Editor.registerSlashCommand('Hello World', async () => {
+    await logseq.Editor.insertAtEditingCursor('Hello, World! 👋')
+  })
+}
+```
+
+<Tip>
+  The `@logseq/libs` package ships TypeScript declarations for the full plugin API. You do not need to import anything at runtime — the `logseq` global is already injected by the desktop app.
+</Tip>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="API reference" icon="code" href="/plugins/api-reference">
+    Full documentation for every namespace: Editor, App, DB, UI, Assets, and DB Graph.
+  </Card>
+  <Card title="Plugin marketplace" icon="store" href="https://github.com/logseq/marketplace">
+    Browse the community marketplace and see how other plugins are built.
+  </Card>
+</CardGroup>

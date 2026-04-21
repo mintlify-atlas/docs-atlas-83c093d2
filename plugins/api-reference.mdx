@@ -1,0 +1,422 @@
+---
+title: "Logseq Plugin API: Editor, App, DB, UI, and Assets"
+description: "Complete reference for every Logseq Plugin API namespace: Editor, App, DB, UI, Assets, and DB Graph APIs for tags, properties, and structured data."
+---
+
+The Logseq Plugin API is organized into namespaces on the global `logseq` object. Each namespace groups related functionality: `logseq.Editor` for block and page operations, `logseq.App` for application state, `logseq.DB` for queries, `logseq.UI` for notifications and DOM helpers, `logseq.Assets` for file URLs, and a set of DB Graph APIs for structured data in the database version.
+
+All API methods return Promises unless stated otherwise. The examples below assume you are inside the `logseq.ready` callback.
+
+<Note>
+  DB Graph APIs (`get_property`, `create_tag`, `add_block_tag`, etc.) are only available when the active graph is a **DB version** graph. Call `logseq.api.check_current_is_db_graph()` first if your plugin targets both graph types.
+</Note>
+
+---
+
+<AccordionGroup>
+
+  <Accordion title="logseq.Editor — blocks and pages">
+
+    The `logseq.Editor` namespace covers reading, writing, and navigating blocks and pages.
+
+    ### Reading blocks
+
+    ```javascript
+    // Get a block by UUID or numeric entity ID
+    const block = await logseq.Editor.getBlock('block-uuid-here')
+    console.log(block.content, block.uuid)
+
+    // Get the block currently being edited
+    const current = await logseq.Editor.getCurrentBlock()
+
+    // Get the raw text content of the block being edited
+    const content = await logseq.Editor.getEditingBlockContent()
+    ```
+
+    <ResponseField name="getBlock(id, opts?)" type="Promise<BlockEntity | null>">
+      Returns the block matching `id` (UUID string or numeric database ID). Pass `{ includeChildren: true }` to include the nested block tree.
+    </ResponseField>
+
+    <ResponseField name="getCurrentBlock(opts?)" type="Promise<BlockEntity | null>">
+      Returns the block that is currently focused in the editor, or the first selected block.
+    </ResponseField>
+
+    <ResponseField name="getEditingBlockContent()" type="string | null">
+      Returns the raw Markdown string of the block currently open in the editor input. Returns `null` when no block is being edited.
+    </ResponseField>
+
+    ### Writing blocks
+
+    ```javascript
+    // Insert a new sibling block after the given block UUID
+    const newBlock = await logseq.Editor.insertBlock('parent-uuid', 'New block content', {
+      sibling: true,
+    })
+
+    // Insert multiple blocks at once
+    await logseq.Editor.insertBatchBlock('parent-uuid', [
+      { content: 'First child' },
+      { content: 'Second child', children: [{ content: 'Grandchild' }] },
+    ])
+
+    // Update the content of an existing block
+    await logseq.Editor.updateBlock('block-uuid', 'Updated content')
+
+    // Remove a block
+    await logseq.Editor.removeBlock('block-uuid')
+
+    // Move a block before another block
+    await logseq.Editor.moveBlock('src-uuid', 'target-uuid', { before: true })
+    ```
+
+    <ParamField path="insertBlock(srcBlockId, content, opts?)" type="method">
+      Inserts a new block relative to `srcBlockId`. Options include `sibling` (boolean, default `false`), `before` (boolean), `customUUID` (string), and `properties` (object).
+    </ParamField>
+
+    <ParamField path="insertBatchBlock(srcBlockId, blocks, opts?)" type="method">
+      Inserts an array of block descriptors in one operation. Each descriptor accepts `content`, `properties`, and `children`. Useful for building block trees programmatically.
+    </ParamField>
+
+    <ParamField path="updateBlock(blockId, content, opts?)" type="method">
+      Replaces the Markdown content of a block. Pass `properties` in opts to update properties at the same time.
+    </ParamField>
+
+    <ParamField path="moveBlock(srcId, targetId, opts?)" type="method">
+      Moves `srcId` relative to `targetId`. Pass `{ before: true }` to place it above the target, or `{ children: true }` to nest it inside.
+    </ParamField>
+
+    ### Editing state
+
+    ```javascript
+    // Put a block into edit mode
+    await logseq.Editor.editBlock('block-uuid')
+
+    // Exit editing mode (pass true to select the block instead)
+    await logseq.Editor.exitEditingMode()
+
+    // Insert text at the current cursor position
+    await logseq.Editor.insertAtEditingCursor('Inserted text')
+    ```
+
+    ### Pages
+
+    ```javascript
+    // Get the page currently open in the main content area
+    const page = await logseq.Editor.getCurrentPage()
+
+    // Get a page by name or UUID
+    const page = await logseq.Editor.getPage('My Page')
+
+    // Get all pages in the graph
+    const pages = await logseq.Editor.getAllPages()
+
+    // Get the full block tree for a page
+    const tree = await logseq.Editor.getPageBlocksTree('My Page')
+
+    // Create a page; redirect? navigates to it after creation
+    const page = await logseq.Editor.createPage('New Page', {}, { redirect: true })
+
+    // Delete a page by name
+    await logseq.Editor.deletePage('Page to Delete')
+    ```
+
+    <ResponseField name="getPageBlocksTree(pageName)" type="Promise<BlockEntity[]>">
+      Returns an array of top-level blocks for the page, each with a `children` property containing nested blocks. The result is a tree, not a flat list.
+    </ResponseField>
+
+    ### Block properties
+
+    ```javascript
+    // Read all properties on a block
+    const props = await logseq.Editor.getBlockProperties('block-uuid')
+
+    // Read a single property value
+    const val = await logseq.Editor.getBlockProperty('block-uuid', 'status')
+
+    // Write or update a property
+    await logseq.Editor.upsertBlockProperty('block-uuid', 'status', 'done')
+    ```
+
+  </Accordion>
+
+  <Accordion title="logseq.App — application state and navigation">
+
+    The `logseq.App` namespace exposes application-level state, routing, and UI controls.
+
+    ### App info and user config
+
+    ```javascript
+    // Get Logseq version and feature flags
+    const info = await logseq.App.getAppInfo()
+    console.log(info.version)
+
+    // Get user preferences: language, theme, date format, etc.
+    const config = await logseq.App.getUserConfigs()
+    console.log(config.preferredLanguage, config.preferredThemeMode)
+
+    // Get the currently open graph
+    const graph = await logseq.App.getCurrentGraph()
+    console.log(graph.name, graph.path)
+    ```
+
+    <ResponseField name="getAppInfo()" type="{ version: string, supportDb: boolean }">
+      Returns the running Logseq version string and a `supportDb` flag indicating DB version support.
+    </ResponseField>
+
+    <ResponseField name="getUserConfigs()" type="Promise<UserConfigs>">
+      Returns the full user config object, including `preferredLanguage`, `preferredThemeMode`, `preferredFormat`, `preferredDateFormat`, `currentGraph`, `showBrackets`, `enabledJournals`, and `enabledFlashcards`.
+    </ResponseField>
+
+    ### Navigation
+
+    ```javascript
+    // Navigate to a page by name
+    logseq.App.pushState('page', { name: 'My Page' })
+
+    // Navigate to a built-in route (e.g. the graph view)
+    logseq.App.pushState('graph')
+    ```
+
+    <ParamField path="pushState(route, params?, query?)" type="method">
+      Pushes a new route onto the history stack. Use `'page'` with `{ name }` to navigate to a page, or any other registered route key for built-in views.
+    </ParamField>
+
+    ### Sidebar visibility
+
+    ```javascript
+    // Show the left sidebar
+    logseq.App.setLeftSidebarVisible(true)
+
+    // Toggle the right sidebar
+    logseq.App.setRightSidebarVisible('toggle')
+    ```
+
+    <ParamField path="setLeftSidebarVisible(flag)" type="method">
+      Accepts `true`, `false`, or `'toggle'`.
+    </ParamField>
+
+    <ParamField path="setRightSidebarVisible(flag)" type="method">
+      Accepts `true`, `false`, or `'toggle'`.
+    </ParamField>
+
+    ### Theme
+
+    ```javascript
+    // Switch between light and dark mode
+    logseq.App.setThemeMode('dark')
+    logseq.App.setThemeMode('light')
+    ```
+
+  </Accordion>
+
+  <Accordion title="logseq.DB — queries and file content">
+
+    The `logseq.DB` namespace provides two query interfaces and utilities for reading and writing special graph files.
+
+    ### DSL query
+
+    `logseq.DB.q` runs a Logseq query string — the same syntax used in `{{query ...}}` blocks — and returns a flat array of matching blocks:
+
+    ```javascript
+    // Find all TODO blocks
+    const todos = await logseq.DB.q('(task TODO)')
+    console.log(todos.map(b => b.content))
+
+    // Find blocks with a specific property value
+    const results = await logseq.DB.q('(property :status "done")')
+    ```
+
+    <ParamField path="q(queryString)" type="Promise<BlockEntity[]>">
+      Accepts a Logseq query DSL string. Returns a flat array of matching block entities. Does not support reactive updates — call it on demand.
+    </ParamField>
+
+    ### Raw DataScript query
+
+    `logseq.DB.datascriptQuery` runs a raw Datalog query against the underlying DataScript database. This is the most powerful query option — it gives you direct access to the entity-attribute-value store:
+
+    ```javascript
+    const results = await logseq.DB.datascriptQuery(`
+      [:find (pull ?b [:block/uuid :block/content])
+       :where
+       [?b :block/content ?c]
+       [(clojure.string/includes? ?c "TODO")]]
+    `)
+    ```
+
+    <ParamField path="datascriptQuery(query, ...inputs)" type="Promise<any[]>">
+      Accepts a Datalog query string (EDN format) and optional input arguments. Returns raw query results. Refer to the [DataScript documentation](https://github.com/tonsky/datascript) for query syntax.
+    </ParamField>
+
+    ### File content
+
+    ```javascript
+    // Read a special graph file
+    const css = await logseq.DB.getFileContent('logseq/custom.css')
+
+    // Write to a special graph file (restricted to built-in paths)
+    await logseq.DB.setFileContent('logseq/custom.css', ':root { --ls-font-family: serif; }')
+    ```
+
+    <ParamField path="setFileContent(path, content)" type="Promise<boolean>">
+      Writes `content` to `path`. Only four paths are permitted: `logseq/custom.js`, `logseq/custom.css`, `logseq/publish.js`, and `logseq/publish.css`. Throws on any other path.
+    </ParamField>
+
+  </Accordion>
+
+  <Accordion title="logseq.UI — notifications and DOM helpers">
+
+    The `logseq.UI` namespace covers user-visible notifications and utilities for querying the Logseq DOM.
+
+    ### Notifications
+
+    ```javascript
+    // Show a success notification (auto-dismisses after a few seconds)
+    logseq.UI.showMsg('Operation complete!', 'success')
+
+    // Show a persistent warning
+    const key = logseq.UI.showMsg('Something needs attention.', 'warning', { timeout: 0 })
+
+    // Show an error
+    logseq.UI.showMsg('Something went wrong.', 'error')
+    ```
+
+    <ParamField path="showMsg(content, status?, opts?)" type="string">
+      Displays a notification toast. `status` is one of `'success'`, `'warning'`, `'error'`, or `'info'` (default: `'success'`). Pass `{ timeout: 0 }` in opts to prevent auto-dismissal. Returns a key string that can be used to close the notification programmatically.
+    </ParamField>
+
+    ### DOM helpers
+
+    ```javascript
+    // Get the bounding rect of a CSS selector
+    const rect = logseq.UI.queryElementRect('.ls-block')
+    console.log(rect.top, rect.left, rect.width, rect.height)
+
+    // Check whether an element with a given ID exists
+    const tagName = logseq.UI.queryElementById('some-element-id')
+    // Returns e.g. "DIV#some-element-id" or false
+    ```
+
+    <ResponseField name="queryElementRect(selector)" type="DOMRect | null">
+      Calls `document.querySelector(selector)` and returns the result of `getBoundingClientRect()` as a plain object. Returns `null` when no element matches.
+    </ResponseField>
+
+    <ResponseField name="queryElementById(id)" type="string | false">
+      Returns a string like `"TAGNAME#id"` if the element exists, or `false` if not.
+    </ResponseField>
+
+  </Accordion>
+
+  <Accordion title="logseq.Assets — asset URLs">
+
+    The `logseq.Assets` namespace provides one utility for resolving asset file URLs.
+
+    ```javascript
+    // Resolve an asset path to a URL usable in <img> or fetch()
+    const url = await logseq.Assets.makeUrl('assets/my-image.png')
+    ```
+
+    <ParamField path="makeUrl(path)" type="Promise<string>">
+      Accepts a relative asset path and returns the fully resolved URL, accounting for the current graph's asset directory on desktop or the IndexedDB-backed URL on web.
+    </ParamField>
+
+  </Accordion>
+
+  <Accordion title="DB Graph APIs — properties, tags, and structured data">
+
+    These APIs are only available when the active graph uses the **DB version** storage format. They expose Logseq's structured data layer: typed properties, class-based tags, and schema management.
+
+    ### Properties
+
+    ```javascript
+    // Get a property definition by name
+    const prop = await logseq.api.get_property('status')
+    console.log(prop.type) // e.g. "default", "number", "checkbox"
+
+    // Create or update a property definition
+    await logseq.api.upsert_property('priority', {
+      type: 'number',
+      cardinality: 'one',
+    })
+
+    // Get all property definitions in the graph
+    const allProps = await logseq.api.get_all_properties()
+    ```
+
+    <ParamField path="upsert_property(key, schema, opts?)" type="Promise<PropertyEntity>">
+      Creates the property if it does not exist, or updates its schema if it does. Valid schema types are `default`, `number`, `date`, `datetime`, `checkbox`, `url`, `node`, `json`, and `string`. Cardinality is `'one'` or `'many'`.
+    </ParamField>
+
+    ### Tags (classes)
+
+    ```javascript
+    // Create a new tag
+    const tag = await logseq.api.create_tag('Book', {
+      tagProperties: [
+        { name: 'author', schema: { type: 'string' } },
+        { name: 'rating', schema: { type: 'number' } },
+      ],
+    })
+
+    // Get a tag by name or UUID
+    const tag = logseq.api.get_tag('Book')
+
+    // Get all tags in the graph
+    const tags = await logseq.api.get_all_tags()
+    ```
+
+    <ParamField path="create_tag(title, opts?)" type="Promise<TagEntity>">
+      Creates a new class (tag) with the given title. Pass `tagProperties` in opts to define typed properties on the tag at creation time.
+    </ParamField>
+
+    ### Assigning tags to blocks
+
+    ```javascript
+    // Tag a block with an existing tag
+    await logseq.api.add_block_tag('block-uuid', 'Book')
+
+    // Remove a tag from a block
+    await logseq.api.remove_block_tag('block-uuid', 'Book')
+    ```
+
+    <ParamField path="add_block_tag(blockId, tagId)" type="Promise<void>">
+      Assigns the tag identified by `tagId` (UUID, name, or DB ident) to the block identified by `blockId`.
+    </ParamField>
+
+    <ParamField path="remove_block_tag(blockId, tagId)" type="Promise<void>">
+      Removes the tag from the block's `:block/tags` property.
+    </ParamField>
+
+    ### Complete DB Graph example
+
+    ```javascript
+    logseq.ready(async () => {
+      // Only run in DB graphs
+      if (!logseq.api.check_current_is_db_graph()) return
+
+      // Ensure a "Book" tag exists with typed properties
+      await logseq.api.create_tag('Book', {
+        tagProperties: [
+          { name: 'author', schema: { type: 'string', cardinality: 'one' } },
+          { name: 'rating', schema: { type: 'number', cardinality: 'one' } },
+        ],
+      })
+
+      logseq.Editor.registerSlashCommand('New Book', async () => {
+        const page = await logseq.Editor.getCurrentPage()
+        if (!page) return
+
+        await logseq.api.add_block_tag(page.uuid, 'Book')
+        logseq.UI.showMsg('Tagged as Book!', 'success')
+      })
+    }).catch(console.error)
+    ```
+
+  </Accordion>
+
+</AccordionGroup>
+
+---
+
+## Full interactive reference
+
+For the complete type signatures, all hook names, event payloads, and advanced usage, see the official interactive API reference at [plugins-doc.logseq.com](https://plugins-doc.logseq.com/).

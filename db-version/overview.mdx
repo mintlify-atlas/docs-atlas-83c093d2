@@ -1,0 +1,84 @@
+---
+title: "Database Version Overview: Logseq's New Architecture"
+description: "The DB version replaces plain text files with SQLite, enabling structured properties, tag schemas, real-time collaboration, and a new mobile app."
+---
+
+The Database version (DB version) of Logseq is a ground-up redesign of how your knowledge graph is stored and queried. Instead of managing a folder of Markdown or Org-mode files, DB graphs store all data in a local SQLite database. This shift unlocks structured properties with typed schemas, tag-based class hierarchies, real-time collaboration across devices, and a new mobile app — capabilities that are difficult or impossible to build on plain text files.
+
+<Warning>
+  The DB version is currently in **beta**. Data loss is possible. Before using DB graphs for important work, set up [automated backups](#automated-backups) or export regular SQLite snapshots. Start with a dedicated test graph rather than migrating your primary notes.
+</Warning>
+
+## DB graphs vs file graphs
+
+| Feature | File graphs | DB graphs |
+|---|---|---|
+| Storage format | Markdown / Org-mode files | SQLite database |
+| Properties | Inline text (`:key:: value`) | Typed, queryable schema |
+| Tags / classes | Free-form page links | Structured classes with property schemas |
+| Real-time sync | Not available | RTC (alpha) |
+| Mobile app | Legacy mobile app | New dedicated app (iOS, Android coming) |
+| Query engine | Simple text-based queries | DataScript with typed attributes |
+| Plugin API | File-centric | DB-centric with typed property access |
+
+File graphs remain fully supported. DB graphs are an opt-in feature you access by creating a new DB graph — your existing file graphs are not affected.
+
+## Key new features
+
+**Structured properties** — Every property has an explicit type (text, number, date, checkbox, URL, node reference, and more). You define a schema once and Logseq enforces it consistently across all blocks and pages.
+
+**Tags and classes** — Tags are first-class schema objects. When you tag a block with `#Project`, you can define which properties every `Project` block should have. Tags can extend other tags to inherit their property schemas.
+
+**Real-Time Collaboration (RTC)** — Sync a DB graph across multiple devices or share it with collaborators. Changes merge automatically without manual conflict resolution. RTC is currently in alpha.
+
+**New mobile app** — A dedicated iOS app (Android in progress) built specifically for DB graphs, with full property and tag support.
+
+## How to try the DB version
+
+<Steps>
+  <Step title="Use the web app">
+    Go to [https://test.logseq.com](https://test.logseq.com) to try the latest DB version in your browser. No installation required.
+  </Step>
+  <Step title="Download a desktop build">
+    Log in to GitHub and visit the [desktop release workflow](https://github.com/logseq/logseq/actions/workflows/build-desktop-release.yml). Click the latest run, scroll to **Artifacts**, and download the build for your operating system.
+  </Step>
+  <Step title="Build from source">
+    Use the `test/db` branch for stable releases with fewer bugs, or `master` for the latest changes. See the [contributing setup guide](/contributing/setup) for build instructions.
+  </Step>
+  <Step title="Create a new DB graph">
+    In the app, create a new graph and select the **DB graph** option. Do not convert an existing file graph — start fresh.
+  </Step>
+</Steps>
+
+## Automated backups
+
+Because the DB version is in beta, set up automated backups before storing anything important.
+
+**Option 1 — Automated backup via the app:** Logseq DB graphs support a built-in backup mechanism. Check the graph settings panel for the backup schedule option.
+
+**Option 2 — Manual SQLite export:** Export the raw SQLite file from **Graph settings → Export → SQLite DB**. Store the exported file in a location outside your Logseq data directory.
+
+**Option 3 — System-level backup:** Point Time Machine, rsync, or another backup tool at the directory where Logseq stores its SQLite files.
+
+<Tip>
+  Keep at least one recent backup before upgrading to a new DB version build, since schema migrations can occasionally require a fresh graph.
+</Tip>
+
+## Reporting issues
+
+- **Bugs:** File issues at [https://github.com/logseq/db-test/issues](https://github.com/logseq/db-test/issues)
+- **Feature requests:** Post in the `#db-feedback` channel on Discord
+- **General discussion:** `#db-chat` on Discord
+- **Sync and RTC:** `#sync-test` on Discord
+- **Mobile:** `#mobile-test` on Discord
+
+## Explore further
+
+<CardGroup cols={2}>
+  <Card title="Properties and tags" icon="tag" href="/db-version/properties-and-tags">
+    Learn how to define typed properties, create tag schemas, and query structured data.
+  </Card>
+  <Card title="Sync and RTC" icon="arrows-rotate" href="/db-version/sync-and-rtc">
+    Sync DB graphs across devices or collaborate in real time with the RTC alpha.
+  </Card>
+</CardGroup>

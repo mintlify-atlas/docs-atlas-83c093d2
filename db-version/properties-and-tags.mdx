@@ -1,0 +1,219 @@
+---
+title: "Typed Properties and Tag Schemas in Logseq DB Graphs"
+description: "DB graphs give every block structured, typed properties and tag-based class schemas — replacing freeform inline text with queryable, schema-enforced data."
+---
+
+In the DB version, properties are structured key-value pairs attached to any block or page. Unlike file-graph properties — which are plain text parsed at read time — DB properties have explicit types, cardinality, and default values stored in the SQLite database. Tags (also called classes) work alongside properties to define schemas: when you tag a block, it automatically inherits all the properties defined on that tag.
+
+## Properties
+
+A property is a named attribute with a type and an optional set of constraints. You can attach any number of properties to a block or a page, and Logseq stores the values in a typed column rather than as inline text.
+
+### Property types
+
+<Tabs>
+  <Tab title="Text">
+    The default type. Stores a free-form string. Use for notes, descriptions, or any unstructured text.
+
+    ```text
+    Property name: Description
+    Type: text (default)
+    Example value: "Meeting about Q3 roadmap"
+    ```
+  </Tab>
+  <Tab title="Number">
+    Stores an integer or floating-point value. Useful for priorities, estimates, or any numeric data.
+
+    ```text
+    Property name: Effort
+    Type: number
+    Example value: 3
+    ```
+  </Tab>
+  <Tab title="Date">
+    Stores a calendar date. Renders a date picker in the UI and supports date-based queries.
+
+    ```text
+    Property name: Due date
+    Type: date
+    Example value: 2025-06-01
+    ```
+  </Tab>
+  <Tab title="Checkbox">
+    Stores a boolean true/false value. Renders as a checkbox widget.
+
+    ```text
+    Property name: Reviewed?
+    Type: checkbox
+    Example value: true
+    ```
+  </Tab>
+  <Tab title="Select / Multi-select">
+    Stores a value from a predefined set of choices. **Select** allows one value; **multi-select** allows many.
+
+    ```text
+    Property name: Status
+    Type: select
+    Choices: Backlog, Todo, Doing, Done, Canceled
+    Example value: Doing
+    ```
+
+    Built-in `:logseq.property/status` is a select property with icon-annotated choices.
+  </Tab>
+  <Tab title="URL">
+    Stores and validates a URL string. Renders as a clickable link.
+
+    ```text
+    Property name: Source
+    Type: url
+    Example value: https://example.com/article
+    ```
+  </Tab>
+  <Tab title="Node">
+    Stores a reference to another block or page in the graph. Similar to a wiki link but typed and queryable.
+
+    ```text
+    Property name: Related project
+    Type: node
+    Example value: [[Q3 Roadmap]]
+    ```
+  </Tab>
+</Tabs>
+
+### Property cardinality
+
+A property can hold a single value (cardinality `one`, the default) or multiple values (cardinality `many`). For example, an `Assignee` property with cardinality `many` lets you attach several people to the same task block.
+
+### Built-in properties
+
+Logseq ships a set of built-in properties that power core features. These are always available in any DB graph:
+
+| Property | Type | Description |
+|---|---|---|
+| `Tags` | class (many) | The tags/classes applied to a block |
+| `Alias` | page (many) | Alternative names for a page |
+| `Status` | select | Task status with Backlog, Todo, Doing, Done, Canceled |
+| `Priority` | select | Task priority (A, B, C) |
+| `Description` | text | Free-form description for any block |
+| `Created at` | datetime | When the block was created (automatic) |
+| `Updated at` | datetime | When the block was last edited (automatic) |
+
+Built-in properties marked as private cannot be added or removed by users. Public built-in properties (like `Status` and `Priority`) can be added to any block via the normal property UI.
+
+### Creating a user-defined property
+
+<Steps>
+  <Step title="Open the properties panel">
+    Select a block, then click **+** in the properties area below the block, or use the **/** menu and type `property`.
+  </Step>
+  <Step title="Name the property">
+    Type a name for your property. Property names are case-insensitive and use a slug format internally (e.g., `my-property`).
+  </Step>
+  <Step title="Choose a type">
+    Select the type from the dropdown. You can change the type later, but existing values will be converted or cleared.
+  </Step>
+  <Step title="Set cardinality (optional)">
+    Toggle **Allow multiple values** if the property should hold more than one value.
+  </Step>
+  <Step title="Add choices (select types only)">
+    For `select` or `multi-select`, add your choice options. Each choice can have an optional icon.
+  </Step>
+</Steps>
+
+<Note>
+  Property names must be unique within a graph. If you define a property with the same name in a plugin using the API (`logseq.DB.upsertProperty`), the plugin's namespace prefix is prepended to avoid collisions.
+</Note>
+
+## Tags (classes)
+
+A tag in the DB version is a class — a named schema that defines which properties its members should have. When you tag a block with `#Book`, every block tagged `#Book` can display and edit the properties you've associated with the `Book` class (e.g., `Author`, `Year`, `Rating`).
+
+### Creating a tag
+
+1. Type `#` followed by a name in any block to create a new tag, or go to **Tags** in the left sidebar.
+2. Open the tag's page and click **Configure properties** to add properties to the schema.
+3. Any block tagged with that tag will show the configured properties in its property panel.
+
+### Tag schemas
+
+When you add a property to a tag's schema, every block with that tag displays the property — even if the block doesn't have a value set yet. You can set default values and mark properties as required.
+
+```text
+Tag: Book
+Schema properties:
+  - Author (text)
+  - Year (number)
+  - Rating (select: 1, 2, 3, 4, 5)
+  - Read? (checkbox)
+```
+
+### Tag inheritance (extends)
+
+Tags can extend other tags to inherit their property schemas. This creates a hierarchy without duplicating schema definitions.
+
+```text
+Tag: Fiction (extends: Book)
+  Inherited: Author, Year, Rating, Read?
+  Additional: Genre (select: Fantasy, Sci-Fi, Mystery, ...)
+```
+
+A block tagged `#Fiction` automatically has access to all properties from `Book` plus the `Genre` property defined on `Fiction`.
+
+<Tip>
+  Use `extends` to model taxonomies. For example, `Meeting` can extend `Event` to inherit `Date` and `Participants` while adding `Agenda` and `Action items`.
+</Tip>
+
+### Adding a tag to a block
+
+Type `#TagName` anywhere in a block's content, or click **+** in the tags area at the top of the properties panel and search for the tag by name.
+
+## Querying by properties
+
+DB graphs support structured queries using DataScript's Datalog syntax. The query builder in the right sidebar provides a no-code interface for filtering by property values.
+
+**Query builder example:**
+
+Filter all blocks where `Status` is `Doing` and `Priority` is `A`:
+
+1. Open the **Query** panel from the right sidebar.
+2. Click **+ Filter** and choose `Status = Doing`.
+3. Click **+ Filter** again and choose `Priority = A`.
+4. The results update immediately.
+
+**Advanced Datalog query:**
+
+```clojure
+#+BEGIN_QUERY
+{:title "High-priority doing tasks"
+ :query [:find (pull ?b [*])
+         :where
+         [?b :logseq.property/status :logseq.property/status.doing]
+         [?b :logseq.property/priority :logseq.property/priority.a]]}
+#+END_QUERY
+```
+
+<Note>
+  Property queries in DB graphs use the internal `:db/ident` keyword for property values rather than plain strings. Use the query builder to discover the correct identifiers before writing raw Datalog.
+</Note>
+
+## Practical example
+
+Here is a complete example showing how properties and tags work together for a book tracking workflow:
+
+1. **Create a `Book` tag** with properties: `Author` (text), `Year` (number), `Status` (select: Want to read, Reading, Finished), `Rating` (select: 1–5).
+
+2. **Tag a block:**
+   ```text
+   The Pragmatic Programmer #Book
+   ```
+
+3. **Fill in the properties** in the panel that appears:
+   - Author: David Thomas, Andrew Hunt
+   - Year: 1999
+   - Status: Finished
+   - Rating: 5
+
+4. **Query all finished books:**
+   Use the query builder to filter blocks where `Tags = Book` and `Status = Finished`.
+
+5. **Extend with a `TechBook` tag** that inherits from `Book` and adds `Language` (select: Python, JavaScript, …) for technical books.
